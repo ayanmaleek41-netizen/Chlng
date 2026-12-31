@@ -608,51 +608,88 @@
     .progress-bar-bg { height: 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
     .progress-bar-fill { height: 100%; border-radius: 999px; background: var(--accent-grad); transition: width 0.35s ease; }
 
-    /* 1s Opening Splash Animation */
+    /* Reference-art opening screen. The rest of the app UI is unchanged. */
     .splash-overlay {
       position: fixed;
       inset: 0;
       z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: linear-gradient(155deg, #fde8d7 0%, #eef2ff 48%, #e6f7f2 100%);
-      animation: splashFadeOut 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      background: #f4efe4;
+      isolation: isolate;
+      animation: splashExit 3.25s cubic-bezier(0.22, 1, 0.36, 1) 0.15s forwards;
       pointer-events: none;
     }
-    .splash-emblem {
-      width: 156px;
-      height: 156px;
-      border-radius: 999px;
+    .splash-art {
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
-      box-shadow: 0 18px 42px rgba(30, 41, 59, 0.18);
-      animation: splashPop 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      object-position: center;
+      transform: scale(1.055);
+      animation: splashArtwork 3.4s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+    }
+    .splash-shade {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(255,252,245,0.08), rgba(255,252,245,0) 55%, rgba(20,30,28,0.04));
+      opacity: 0;
+      animation: splashShade 3.25s ease both;
     }
     .splash-title {
-      font-size: 26px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      color: #0f172a;
-      animation: splashPop 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      position: absolute;
+      top: 39%;
+      left: 50%;
+      width: calc(100% - 36px);
+      margin: 0;
+      transform: translate(-50%, 12px);
+      color: #27352d;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(30px, 8vw, 43px);
+      font-weight: 700;
+      letter-spacing: 0.035em;
+      line-height: 1.12;
+      text-shadow: 0 2px 12px rgba(255,255,255,0.72);
+      opacity: 0;
+      animation: splashTitle 2.75s cubic-bezier(0.2, 0.75, 0.25, 1) 0.25s both;
     }
-    @keyframes splashPop {
-      0% { opacity: 0; transform: scale(0.84) translateY(10px); }
-      35% { opacity: 1; transform: scale(1.03) translateY(0); }
-      80% { opacity: 1; transform: scale(1) translateY(0); }
-      100% { opacity: 0; transform: scale(1.06) translateY(-6px); }
+    @keyframes splashArtwork {
+      0% { opacity: 0.55; transform: scale(1.11); }
+      22% { opacity: 1; }
+      100% { opacity: 1; transform: scale(1.015); }
     }
-    @keyframes splashFadeOut {
-      0%, 72% { opacity: 1; }
+    @keyframes splashTitle {
+      0% { opacity: 0; transform: translate(-50%, 18px); letter-spacing: 0.16em; }
+      22% { opacity: 1; }
+      48% { opacity: 1; transform: translate(-50%, 0); letter-spacing: 0.035em; }
+      78% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, -8px); }
+    }
+    @keyframes splashShade {
+      0%, 75% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    @keyframes splashExit {
+      0%, 76% { opacity: 1; visibility: visible; }
       100% { opacity: 0; visibility: hidden; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-overlay { animation-duration: 1.2s; }
+      .splash-art { animation-duration: 1.2s; }
+      .splash-title { animation-duration: 1s; }
     }
   </style>
 </head>
 <body>
   <div id="splashOverlay" class="splash-overlay" aria-hidden="true">
-    <img src="icon-512.png" alt="Eirene I" class="splash-emblem" />
-    <div class="splash-title">Eirene I</div>
+    <img src="splash-art.jpg" alt="" class="splash-art" />
+    <div class="splash-shade"></div>
+    <h1 class="splash-title">Eirene I</h1>
   </div>
   <div class="app-shell">
     <header class="topbar">
