@@ -55,6 +55,7 @@
 
   const defaultState = {
     challenge: { name: "My challenge", startDate: "", goalDays: 30 },
+    userProfile: { name: "Eirene User", avatar: "" },
     profile: { feet: "", inches: "", age: "", weightKg: "", sex: "male", targetCal: 2000, sleepTarget: 8 },
     focus: "",
     days: {},
@@ -364,6 +365,60 @@
     if (note && item) note.textContent = `${grams || 0}g × ${item.calPerG} cal/g`;
   }
 
+
+  function renderStatsRadar() {
+    const svg = document.getElementById("statsRadarSvg");
+    if (!svg) return;
+    const t = todayStr();
+    const { streak } = computeStreak();
+    const calToday = getDayCalories(t);
+    const targetCal = computeBodyMetrics().targetCal || 2000;
+    const sleepKeys = Object.keys(state.sleep).sort();
+    const lastSleep = sleepKeys.length ? Number(state.sleep[sleepKeys[sleepKeys.length - 1]].hours) || 0 : 0;
+    const waterToday = state.water[t] || 0;
+    const dates7 = lastNDates(7);
+    const consistency = dates7.filter((d) => state.days[d]?.status === "success").length / 7;
+
+    const axes = [
+      { label: "Streak", val: Math.min(1, streak / 30) },
+      { label: "Calories", val: Math.min(1, calToday / targetCal) },
+      { label: "Sleep", val: Math.min(1, lastSleep / 8) },
+      { label: "Water", val: Math.min(1, waterToday / 8) },
+      { label: "Focus", val: state.focus ? 1 : 0.25 },
+      { label: "Consistency", val: Math.max(0.1, consistency) }
+    ];
+
+    const cx = 145, cy = 115, maxR = 72;
+    const n = axes.length;
+    const pt = (i, r) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * i) / n;
+      return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    };
+
+    const rings = [0.33, 0.66, 1].map((f) => {
+      const poly = axes.map((_, i) => pt(i, maxR * f).join(",")).join(" ");
+      return `<polygon points="${poly}" fill="rgba(255,255,255,0.28)" stroke="rgba(100,116,139,0.28)" stroke-width="1" />`;
+    }).join("");
+
+    const spokes = axes.map((ax, i) => {
+      const [x, y] = pt(i, maxR);
+      const [lx, ly] = pt(i, maxR + 22);
+      return `
+        <line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="rgba(100,116,139,0.35)" stroke-width="1" />
+        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="10.5" font-weight="700" fill="#1e293b">${ax.label}</text>
+      `;
+    }).join("");
+
+    const shapePts = axes.map((ax, i) => pt(i, maxR * Math.max(0.12, ax.val)).join(",")).join(" ");
+    const dots = axes.map((ax, i) => {
+      const [x, y] = pt(i, maxR * Math.max(0.12, ax.val));
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="#e07a9f" />`;
+    }).join("");
+
+    svg.innerHTML = rings + spokes +
+      `<polygon points="${shapePts}" fill="rgba(248,113,113,0.35)" stroke="#fb7185" stroke-width="2" />` + dots;
+  }
+
   function renderAll() {
     const t = todayStr();
     document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, {
@@ -555,6 +610,11 @@
     document.getElementById("profileBmiStatusText").textContent = body.bmi
       ? `Status: ${body.cat} · Auto-calculated daily target`
       : "Enter height (ft/in), weight, and age";
+    const uName = document.getElementById("profileNameInput");
+    const uAvatar = document.getElementById("profileAvatarPreview");
+    if (uName) uName.value = state.userProfile?.name || "";
+    if (uAvatar) uAvatar.src = state.userProfile?.avatar || "data:image/png;base64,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";
+    renderStatsRadar();
   }
 
   function bindEvents() {
@@ -654,8 +714,28 @@
     });
 
 
+    let pendingAvatar = state.userProfile?.avatar || "";
+    document.getElementById("profileImageInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAvatar = String(reader.result || "");
+        const prev = document.getElementById("profileAvatarPreview");
+        if (prev && pendingAvatar) prev.src = pendingAvatar;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById("saveUserProfileBtn").addEventListener("click", () => {
+      state.userProfile = {
+        name: document.getElementById("profileNameInput").value.trim() || "Eirene User",
+        avatar: pendingAvatar || state.userProfile?.avatar || ""
+      };
+      saveState(); renderAll(); showToast("Profile saved");
+    });
+
     document.getElementById("resetDataBtn").addEventListener("click", () => {
-      if (!confirm("Reset all Chlng data?")) return;
+      if (!confirm("Reset all Eirene I data?")) return;
       state = JSON.parse(JSON.stringify(defaultState));
       saveState(); renderAll(); showToast("Reset complete");
     });
