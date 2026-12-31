@@ -410,7 +410,18 @@
     }
 
     .sky-anim.day {
-      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 60%, #f472b6 100%);
+      background: linear-gradient(135deg, #38bdf8 0%, #7dd3fc 55%, #fde68a 100%);
+    }
+    .sky-anim.evening {
+      background: linear-gradient(135deg, #7c3aed 0%, #ec4899 55%, #fb923c 100%);
+    }
+    .celestial.moon {
+      background: #f8fafc;
+      box-shadow: 0 0 24px rgba(226, 232, 240, 0.85);
+    }
+    .celestial.sunset {
+      background: #fb923c;
+      box-shadow: 0 0 26px rgba(251, 146, 60, 0.9);
     }
 
     .celestial {
@@ -798,15 +809,31 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label for="foodNameInput">Meal Name</label>
-            <input type="text" id="foodNameInput" class="input" placeholder="e.g. Rice & Chicken" />
+            <label for="foodCategorySelect">Category</label>
+            <select id="foodCategorySelect">
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+              <option value="Dinner">Dinner</option>
+              <option value="Other">Other</option>
+            </select>
           </div>
           <div class="field">
-            <label for="foodCalInput">Calories</label>
-            <input type="number" min="0" step="1" id="foodCalInput" class="input" placeholder="e.g. 450" />
+            <label for="foodGramsInput">Weight (grams)</label>
+            <input type="number" min="0" step="0.5" id="foodGramsInput" class="input" placeholder="e.g. 5" />
           </div>
         </div>
-        <button type="button" id="addFoodBtn" class="btn btn-primary" style="width:100%;">Add Meal</button>
+        <div class="field">
+          <label for="foodItemSelect">Food Item (from your list)</label>
+          <select id="foodItemSelect"></select>
+        </div>
+        <div class="mini-stat" style="margin-bottom:10px; display:flex; align-items:center; justify-content:space-between;">
+          <div>
+            <div class="mini-label">Auto-Calculated Calories</div>
+            <div class="mini-note" id="foodRateNote">Select a food &amp; enter grams</div>
+          </div>
+          <div class="mini-value" id="foodCalcPreview">0 calories</div>
+        </div>
+        <button type="button" id="addFoodBtn" class="btn btn-primary" style="width:100%;">Add to Meal Log</button>
       </section>
 
       <section class="card">
@@ -893,10 +920,18 @@
 
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">Backup</h3>
+          <h3 class="card-title">Google Drive Storage</h3>
+          <span class="badge badge-muted" id="driveStatusBadge">Disconnected</span>
+        </div>
+        <div class="card-sub" id="driveAccountInfo" style="margin-bottom:10px;">
+          Select Google account → Open Drive → Create/choose folder → Save automatically.
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" id="driveConnectBtn" class="btn btn-primary">Select Google Account</button>
+          <button type="button" id="driveChooseFolderBtn" class="btn">Choose / Make Folder</button>
         </div>
         <div style="display:flex; gap:8px;">
-          <button type="button" id="exportDataBtn" class="btn" style="flex:1;">Export JSON</button>
+          <button type="button" id="driveSaveNowBtn" class="btn" style="flex:1;">Save to Drive</button>
           <button type="button" id="resetDataBtn" class="btn btn-danger" style="flex:1;">Reset All</button>
         </div>
       </section>

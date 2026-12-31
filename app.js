@@ -25,8 +25,24 @@
     { cat: "Psychology", text: "Never miss twice. One slip is an accident; two is the start of a new habit.", source: "James Clear" },
     { cat: "Emotional", text: "Rest when you're weary. Refresh and renew yourself.", source: "Ralph Marston" },
     { cat: "Emotional", text: "Peace begins the moment you stop fighting the past and start building today.", source: "Mindfulness" },
-    { cat: "Emotional", text: "Gratitude turns what we have into enough.", source: "Aesop" }
+
+    { cat: "Quran", text: "So be patient. Indeed, the promise of Allah is truth.", source: "Surah Ar-Rum (30:60)" },
+    { cat: "Quran", text: "Indeed, my Lord is near and responsive.", source: "Surah Hud (11:61)" },
+    { cat: "Quran", text: "My mercy encompasses all things.", source: "Surah Al-A'raf (7:156)" },
+    { cat: "Quran", text: "And whoever fears Allah — He will make for him a way out.", source: "Surah At-Talaq (65:2)" },
+    { cat: "Quran", text: "And do good; indeed, Allah loves the doers of good.", source: "Surah Al-Baqarah (2:195)" },
+    { cat: "Quran", text: "And He found you lost and guided you.", source: "Surah Ad-Duhaa (93:7)" },
+    { cat: "Hadith", text: "Take advantage of five before five: youth before old age, health before sickness.", source: "Shu'ab al-Iman" },
+    { cat: "Hadith", text: "Tie your camel first, then put your trust in Allah.", source: "Jami` at-Tirmidhi" },
+    { cat: "Hadith", text: "The best of you are those who are best in character.", source: "Sahih al-Bukhari" },
+    { cat: "Psychology", text: "We are what we repeatedly do. Excellence is a habit.", source: "Will Durant" },
+    { cat: "Psychology", text: "Small daily improvements over time lead to stunning results.", source: "Robin Sharma" },
+    { cat: "Emotional", text: "You have survived 100% of your hardest days.", source: "Resilience Reminder" },
+    { cat: "Emotional", text: "A calm mind brings inner strength and self-confidence.", source: "Dalai Lama" }
   ];
+
+  const FOOD_ITEMS = [{"name": "Soybean Oil (সয়াবিন তেল)", "calPerG": 8.84}, {"name": "Mustard Oil (সরিষার তেল)", "calPerG": 8.84}, {"name": "Palm Oil (পাম অয়েল)", "calPerG": 8.84}, {"name": "Ghee (ঘি)", "calPerG": 9.0}, {"name": "Butter (মাখন)", "calPerG": 7.17}, {"name": "Sugar (চিনি)", "calPerG": 3.87}, {"name": "Salt (লবণ)", "calPerG": 0.0}, {"name": "Turmeric Powder (হলুদ)", "calPerG": 3.12}, {"name": "Chili Powder (মরিচ গুঁড়া)", "calPerG": 2.82}, {"name": "Cumin (জিরা)", "calPerG": 3.75}, {"name": "Rice, Cooked (সাদা ভাত)", "calPerG": 1.3}, {"name": "Brown Rice, Cooked (লাল চালের ভাত)", "calPerG": 1.23}, {"name": "Chicken Breast, Cooked (মুরগির বুকের মাংস)", "calPerG": 1.65}, {"name": "Chicken Meat, Cooked (মুরগির মাংস)", "calPerG": 2.0}, {"name": "Chicken Leg, Cooked (মুরগির রান)", "calPerG": 1.8}, {"name": "Chicken Curry (মুরগির ঝোল)", "calPerG": 1.5}, {"name": "Beef, Cooked (গরুর মাংস)", "calPerG": 2.5}, {"name": "Beef Curry (গরুর মাংসের ঝোল)", "calPerG": 2.2}, {"name": "Mutton, Cooked (খাসির মাংস)", "calPerG": 2.94}, {"name": "Fish, Rohu (রুই মাছ)", "calPerG": 1.67}, {"name": "Fish, Katla (কাতলা মাছ)", "calPerG": 1.9}, {"name": "Fish, Tilapia (তেলাপিয়া মাছ)", "calPerG": 1.28}, {"name": "Fish, Hilsa (ইলিশ মাছ)", "calPerG": 3.1}, {"name": "Fish, Pangasius (পাঙ্গাস মাছ)", "calPerG": 1.2}, {"name": "Fish, Prawn (চিংড়ি মাছ)", "calPerG": 1.0}, {"name": "Egg, Whole (মুরগির ডিম)", "calPerG": 1.43}, {"name": "Egg White (ডিমের সাদা অংশ)", "calPerG": 0.52}, {"name": "Egg Yolk (ডিমের কুসুম)", "calPerG": 3.22}, {"name": "Potato (আলু)", "calPerG": 0.77}, {"name": "Sweet Potato (মিষ্টি আলু)", "calPerG": 0.86}, {"name": "Lentils, Cooked (মসুর ডাল)", "calPerG": 1.16}, {"name": "Chickpeas, Cooked (ছোলা)", "calPerG": 1.64}, {"name": "Green Gram, Cooked (মুগ ডাল)", "calPerG": 1.05}, {"name": "Spinach (পালং শাক)", "calPerG": 0.23}, {"name": "Red Amaranth (লাল শাক)", "calPerG": 0.23}, {"name": "Water Spinach (কলমি শাক)", "calPerG": 0.19}, {"name": "Cabbage (বাঁধাকপি)", "calPerG": 0.25}, {"name": "Cauliflower (ফুলকপি)", "calPerG": 0.25}, {"name": "Bottle Gourd (লাউ)", "calPerG": 0.14}, {"name": "Bitter Gourd (করলা)", "calPerG": 0.17}, {"name": "Eggplant (বেগুন)", "calPerG": 0.25}, {"name": "Tomato (টমেটো)", "calPerG": 0.18}, {"name": "Cucumber (শসা)", "calPerG": 0.15}, {"name": "Carrot (গাজর)", "calPerG": 0.41}, {"name": "Onion (পেঁয়াজ)", "calPerG": 0.4}, {"name": "Garlic (রসুন)", "calPerG": 1.49}, {"name": "Green Chili (কাঁচা মরিচ)", "calPerG": 0.4}, {"name": "Pumpkin (মিষ্টি কুমড়া)", "calPerG": 0.26}, {"name": "Green Papaya (কাঁচা পেঁপে)", "calPerG": 0.43}, {"name": "Ripe Papaya (পাকা পেঁপে)", "calPerG": 0.43}, {"name": "Banana (কলা)", "calPerG": 0.89}, {"name": "Mango (আম)", "calPerG": 0.6}, {"name": "Guava (পেয়ারা)", "calPerG": 0.68}, {"name": "Jackfruit (কাঁঠাল)", "calPerG": 0.95}, {"name": "Watermelon (তরমুজ)", "calPerG": 0.3}, {"name": "Apple (আপেল)", "calPerG": 0.52}, {"name": "Orange (কমলা)", "calPerG": 0.47}, {"name": "Pineapple (আনারস)", "calPerG": 0.5}, {"name": "Milk (দুধ)", "calPerG": 0.61}, {"name": "Yogurt (দই)", "calPerG": 0.61}, {"name": "Flattened Rice (চিড়া)", "calPerG": 3.6}, {"name": "Puffed Rice (মুড়ি)", "calPerG": 4.02}, {"name": "Wheat Flour (আটা)", "calPerG": 3.4}, {"name": "White Flour (ময়দা)", "calPerG": 3.64}, {"name": "Bread (পাউরুটি)", "calPerG": 2.65}, {"name": "Paratha (পরোটা)", "calPerG": 3.2}, {"name": "Roti (রুটি)", "calPerG": 2.97}, {"name": "Onion (পেঁয়াজ)", "calPerG": 0.4}, {"name": "Garlic (রসুন)", "calPerG": 1.49}, {"name": "Milk Tea (দুধ চা)", "calPerG": 0.5}, {"name": "Black Tea (লাল চা)", "calPerG": 0.01}, {"name": "Singara (সিঙ্গারা)", "calPerG": 3.2}, {"name": "Samosa (সমুচা)", "calPerG": 3.08}, {"name": "Onion Fritter (পেঁয়াজু)", "calPerG": 3.5}, {"name": "Spicy Fried Cake (ঝাল পুয়া)", "calPerG": 3.0}, {"name": "Jilapi (জিলাপি)", "calPerG": 4.0}, {"name": "Boiled Chickpeas (সেদ্ধ ছোলা)", "calPerG": 1.64}, {"name": "Puffed Rice (মুড়ি)", "calPerG": 4.02}, {"name": "Chickpeas and Puffed Rice (ছোলা-মুড়ি)", "calPerG": 3.0}, {"name": "Chanachur (চানাচুর)", "calPerG": 5.0}, {"name": "Semai (সেমাই)", "calPerG": 3.8}, {"name": "Sweet Fried Pitha (মিষ্টি তেলের পিঠা)", "calPerG": 3.5}, {"name": "Cauliflower (ফুলকপি)", "calPerG": 0.25}, {"name": "Cabbage (বাঁধাকপি)", "calPerG": 0.25}, {"name": "Eggplant (বেগুন)", "calPerG": 0.25}, {"name": "Tomato (টমেটো)", "calPerG": 0.18}, {"name": "Green Beans (শিম)", "calPerG": 0.31}, {"name": "Hyacinth Bean Seeds (শিমের বিচি)", "calPerG": 1.28}, {"name": "Radish (মুলা)", "calPerG": 0.18}, {"name": "Red Amaranth (লাল শাক)", "calPerG": 0.23}, {"name": "Taro Leaves (কচুর শাক)", "calPerG": 0.42}, {"name": "Spinach (পালং শাক)", "calPerG": 0.23}, {"name": "Water Spinach (কলমি শাক)", "calPerG": 0.19}, {"name": "Malabar Spinach (পুঁই শাক)", "calPerG": 0.19}, {"name": "Stem Amaranth (ডাঁটা শাক)", "calPerG": 0.25}, {"name": "Mustard Greens (সরিষা শাক)", "calPerG": 0.27}, {"name": "Jute Leaves (পাট শাক)", "calPerG": 0.37}, {"name": "Fenugreek Leaves (মেথি শাক)", "calPerG": 0.49}, {"name": "Lentils (মসুর ডাল)", "calPerG": 3.52}, {"name": "Bengal Gram Dal (বুটের ডাল)", "calPerG": 3.64}, {"name": "Black Gram Dal (মাষকলাই ডাল)", "calPerG": 3.41}, {"name": "Dates (খেজুর)", "calPerG": 2.82}, {"name": "Peanuts (চিনাবাদাম)", "calPerG": 5.67}, {"name": "Almonds (কাঠবাদাম)", "calPerG": 5.79}, {"name": "Mixed Nuts (মিশ্র বাদাম)", "calPerG": 5.9}, {"name": "Fruit Drink (শরবত)", "calPerG": 0.5}, {"name": "Lemonade (লেবুর শরবত)", "calPerG": 0.4}, {"name": "Watermelon (তরমুজ)", "calPerG": 0.3}, {"name": "Muskmelon (বাঙ্গী)", "calPerG": 0.34}, {"name": "Pomegranate (ডালিম)", "calPerG": 0.83}, {"name": "Sagor Banana (সাগর কলা)", "calPerG": 0.89}, {"name": "Bengali Banana (বাংলা কলা)", "calPerG": 0.89}, {"name": "Ripe Papaya (পাকা পেঁপে)", "calPerG": 0.43}, {"name": "Mango (আম)", "calPerG": 0.6}, {"name": "Jackfruit (কাঁঠাল)", "calPerG": 0.95}, {"name": "Lychee (লিচু)", "calPerG": 0.66}, {"name": "Guava (পেয়ারা)", "calPerG": 0.68}, {"name": "Pineapple (আনারস)", "calPerG": 0.5}, {"name": "Apple (আপেল)", "calPerG": 0.52}, {"name": "Orange (কমলা)", "calPerG": 0.47}, {"name": "Malta (মাল্টা)", "calPerG": 0.47}, {"name": "Sweet Lime (মিষ্টি লেবু)", "calPerG": 0.43}, {"name": "Coconut (নারিকেল)", "calPerG": 3.54}, {"name": "Coconut Water (ডাবের পানি)", "calPerG": 0.19}, {"name": "Wood Apple (কদবেল)", "calPerG": 0.6}, {"name": "Hog Plum (আমড়া)", "calPerG": 0.45}, {"name": "Indian Jujube (বরই)", "calPerG": 0.79}, {"name": "Star Fruit (কামরাঙ্গা)", "calPerG": 0.31}, {"name": "Java Plum (জাম)", "calPerG": 0.6}, {"name": "Black Plum (কালোজাম)", "calPerG": 0.6}, {"name": "Rambutan (রাম্বুটান)", "calPerG": 0.68}, {"name": "Dragon Fruit (ড্রাগন ফল)", "calPerG": 0.6}, {"name": "Grapes (আঙুর)", "calPerG": 0.69}, {"name": "Pear (নাশপাতি)", "calPerG": 0.57}, {"name": "Amla (আমলকী)", "calPerG": 0.44}, {"name": "Tamarind (তেঁতুল)", "calPerG": 2.39}];
+
 
   const MILESTONES = [
     { days: 1, title: "First Step", desc: "1 successful day" },
@@ -178,12 +194,23 @@
     const mins = Math.round((hrs - wholeH) * 60);
     document.getElementById("sleepCalcDisplay").textContent = `${wholeH}h ${mins}m`;
 
-    const wakeHour = wake ? Number(wake.split(":")[0]) : 7;
-    const isDay = wakeHour >= 6 && wakeHour < 18;
+    const nowHour = new Date().getHours();
     const sky = document.getElementById("sleepSkyAnim");
-    sky.classList.toggle("day", isDay);
-    sky.classList.toggle("night", !isDay);
-    document.getElementById("sleepSkyMode").textContent = isDay ? "DAYLIGHT WAKE" : "NIGHT CYCLE";
+    const celestial = document.getElementById("sleepCelestial");
+    sky.classList.remove("day", "evening", "night");
+    celestial.classList.remove("moon", "sunset");
+    if (nowHour >= 6 && nowHour < 17) {
+      sky.classList.add("day");
+      document.getElementById("sleepSkyMode").textContent = "DAYLIGHT SUN (6 AM – 5 PM)";
+    } else if (nowHour >= 17 && nowHour < 18) {
+      sky.classList.add("evening");
+      celestial.classList.add("sunset");
+      document.getElementById("sleepSkyMode").textContent = "EVENING SUNSET (5 PM – 6 PM)";
+    } else {
+      sky.classList.add("night");
+      celestial.classList.add("moon");
+      document.getElementById("sleepSkyMode").textContent = "NIGHT MOON (6 PM – 6 AM)";
+    }
   }
 
   function computeStreak() {
@@ -278,13 +305,23 @@
     track.style.animation = "tickerScroll 19s linear infinite";
   }
 
+  function dailyQuoteIndex() {
+    const d = new Date();
+    const daySeed = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000);
+    return ((daySeed % QUOTES.length) + QUOTES.length) % QUOTES.length;
+  }
+
   function startQuoteRotation() {
+    quoteIndex = dailyQuoteIndex();
     updateQuoteTicker();
     clearInterval(quoteTimer);
     quoteTimer = setInterval(() => {
-      quoteIndex = (quoteIndex + 1) % QUOTES.length;
-      if (currentView === "home") updateQuoteTicker();
-    }, 8500);
+      const nextDaily = dailyQuoteIndex();
+      if (nextDaily !== quoteIndex) {
+        quoteIndex = nextDaily;
+        if (currentView === "home") updateQuoteTicker();
+      }
+    }, 60000);
   }
 
   function openQuoteModal() {
@@ -302,6 +339,29 @@
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
     document.getElementById("homeQuoteTicker")?.classList.toggle("hidden", view !== "home");
     renderAll();
+  }
+
+
+  function populateFoodSelect() {
+    const sel = document.getElementById("foodItemSelect");
+    if (!sel || sel.options.length) return;
+    sel.innerHTML = FOOD_ITEMS.map((item, idx) =>
+      `<option value="${idx}">${item.name} (${item.calPerG} cal/g)</option>`
+    ).join("");
+    const rotiIdx = FOOD_ITEMS.findIndex((x) => x.name.toLowerCase().startsWith("roti"));
+    if (rotiIdx >= 0) sel.value = String(rotiIdx);
+    updateFoodCalcPreview();
+  }
+
+  function updateFoodCalcPreview() {
+    const sel = document.getElementById("foodItemSelect");
+    const grams = parseFloat(document.getElementById("foodGramsInput")?.value) || 0;
+    const item = FOOD_ITEMS[Number(sel?.value)] || FOOD_ITEMS[0];
+    const cal = Math.round(grams * (item?.calPerG || 0) * 10) / 10;
+    const prev = document.getElementById("foodCalcPreview");
+    const note = document.getElementById("foodRateNote");
+    if (prev) prev.textContent = `${cal} calories`;
+    if (note && item) note.textContent = `${grams || 0}g × ${item.calPerG} cal/g`;
   }
 
   function renderAll() {
@@ -464,8 +524,8 @@
       ? foods.map((f) => `
           <div class="row-item">
             <div>
-              <div style="font-weight:700; font-size:13px;">${f.name}</div>
-              <div class="card-sub">${f.cal} calories</div>
+              <div style="font-weight:700; font-size:13px;">[${f.category || "Other"}] ${f.name}</div>
+              <div class="card-sub">${f.grams ? f.grams + "g · " : ""}${f.cal} calories</div>
             </div>
             <button type="button" class="btn btn-sm btn-danger" data-del-food="${f.id}">✕</button>
           </div>
@@ -546,16 +606,21 @@
       saveState(); renderAll(); showToast(`Saved ${hours}h sleep`);
     });
 
+    document.getElementById("foodItemSelect").addEventListener("change", updateFoodCalcPreview);
+    document.getElementById("foodGramsInput").addEventListener("input", updateFoodCalcPreview);
     document.getElementById("addFoodBtn").addEventListener("click", () => {
-      const name = document.getElementById("foodNameInput").value.trim() || "Meal";
-      const cal = parseFloat(document.getElementById("foodCalInput").value);
-      if (isNaN(cal) || cal < 0) { showToast("Enter valid calories"); return; }
+      const category = document.getElementById("foodCategorySelect").value || "Other";
+      const grams = parseFloat(document.getElementById("foodGramsInput").value);
+      const item = FOOD_ITEMS[Number(document.getElementById("foodItemSelect").value)] || FOOD_ITEMS[0];
+      if (isNaN(grams) || grams <= 0) { showToast("Enter grams (e.g. 5)"); return; }
+      const cal = Math.round(grams * item.calPerG * 10) / 10;
       const t = todayStr();
       state.food[t] = state.food[t] || [];
-      state.food[t].push({ id: String(Date.now()), name, cal });
-      document.getElementById("foodNameInput").value = "";
-      document.getElementById("foodCalInput").value = "";
-      saveState(); renderAll(); showToast("Meal added");
+      state.food[t].push({ id: String(Date.now()), category, name: item.name, grams, cal });
+      document.getElementById("foodGramsInput").value = "";
+      updateFoodCalcPreview();
+      saveState(); renderAll();
+      showToast(`Added ${grams}g ${item.name} (${cal} calories)`);
     });
 
     document.getElementById("waterPlusBtn").addEventListener("click", () => { const t = todayStr(); state.water[t] = (state.water[t] || 0) + 1; saveState(); renderAll(); });
@@ -588,13 +653,6 @@
       if (undoFn) { undoFn(); undoFn = null; document.getElementById("toast").classList.remove("show"); }
     });
 
-    document.getElementById("exportDataBtn").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `chlng-backup-${todayStr()}.json`; a.click();
-      URL.revokeObjectURL(url); showToast("Backup exported");
-    });
 
     document.getElementById("resetDataBtn").addEventListener("click", () => {
       if (!confirm("Reset all Chlng data?")) return;
@@ -611,6 +669,7 @@
         profile: Object.assign({}, defaultState.profile, saved.profile || {})
       });
     }
+    populateFoodSelect();
     bindEvents();
     updateSleepPreview();
     startQuoteRotation();
