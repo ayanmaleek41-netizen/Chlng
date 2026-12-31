@@ -3,30 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b1020" />
+  <meta name="theme-color" content="#f5efe6" />
   <title>Chlng</title>
   <style>
     :root {
-      --bg: #070b14;
-      --bg-grad-1: rgba(56, 189, 248, 0.14);
-      --bg-grad-2: rgba(167, 139, 250, 0.14);
-      --bg-grad-3: rgba(16, 185, 129, 0.10);
-      --glass: rgba(255, 255, 255, 0.06);
-      --glass-strong: rgba(255, 255, 255, 0.10);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --glass-border-strong: rgba(255, 255, 255, 0.22);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #a78bfa;
-      --good: #10b981;
-      --good-bg: rgba(16, 185, 129, 0.14);
-      --bad: #f43f5e;
-      --bad-bg: rgba(244, 63, 94, 0.14);
-      --warn: #f59e0b;
-      --radius: 20px;
-      --radius-sm: 14px;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --bg-pastel: linear-gradient(155deg, #fde8d7 0%, #eef2ff 45%, #e6f7f2 100%);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --ink: #1e293b;
+      --muted: #64748b;
+      --accent-grad: linear-gradient(135deg, #e07a9f 0%, #8b8cf6 55%, #5ba4e5 100%);
+      --good: #16a34a;
+      --good-bg: rgba(22, 163, 74, 0.14);
+      --bad: #e11d48;
+      --bad-bg: rgba(225, 29, 72, 0.14);
+      --dark-pill: #23222d;
+      --radius: 24px;
+      --radius-sm: 16px;
+      --shadow: 0 12px 32px rgba(30, 41, 59, 0.08);
     }
 
     * {
@@ -38,12 +33,9 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background:
-        radial-gradient(circle at 10% 0%, var(--bg-grad-1), transparent 40%),
-        radial-gradient(circle at 90% 10%, var(--bg-grad-2), transparent 42%),
-        radial-gradient(circle at 50% 95%, var(--bg-grad-3), transparent 45%),
-        var(--bg);
-      color: var(--text);
+      background: var(--bg-pastel);
+      background-attachment: fixed;
+      color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       line-height: 1.45;
       overflow-x: hidden;
@@ -52,7 +44,7 @@
     .app-shell {
       max-width: 520px;
       margin: 0 auto;
-      padding: 14px 14px 104px;
+      padding: 14px 14px 108px;
       min-height: 100vh;
     }
 
@@ -66,42 +58,26 @@
       position: sticky;
       top: 0;
       z-index: 30;
-      padding: 8px 4px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
-
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      color: #070b14;
-      font-size: 16px;
-      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+      padding: 8px 6px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
     }
 
     .brand-title {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #0f172a;
+      line-height: 1.05;
     }
 
     .brand-sub {
       font-size: 11px;
       color: var(--muted);
-      display: block;
-      margin-top: -2px;
+      font-weight: 600;
     }
 
     /* Auto-Scrolling Quote Pill (Home only) */
@@ -111,39 +87,30 @@
       gap: 8px;
       max-width: 245px;
       flex: 1;
-      background: var(--glass);
+      background: var(--glass-strong);
       border: 1px solid var(--glass-border);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 12px;
       cursor: pointer;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      box-shadow: 0 6px 18px rgba(30, 41, 59, 0.06);
       overflow: hidden;
-      min-height: 34px;
-    }
-
-    .quote-ticker:hover,
-    .quote-ticker:active {
-      transform: scale(0.98);
-      border-color: var(--accent);
-      background: var(--glass-strong);
+      min-height: 36px;
+      color: var(--ink);
     }
 
     .quote-ticker.hidden {
       display: none !important;
     }
 
-    .quote-ticker-dot {
+    .quote-dot {
       width: 7px;
       height: 7px;
       border-radius: 999px;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+      background: #8b8cf6;
       flex-shrink: 0;
     }
 
-    .quote-ticker-window {
+    .quote-window {
       overflow: hidden;
       white-space: nowrap;
       flex: 1;
@@ -151,15 +118,16 @@
       -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
     }
 
-    .quote-ticker-track {
+    .quote-track {
       display: inline-block;
       font-size: 12px;
-      color: #e2e8f0;
+      font-weight: 600;
+      color: #1e293b;
       padding-left: 100%;
-      animation: tickerScroll 18s linear infinite;
+      animation: tickerScroll 19s linear infinite;
     }
 
-    .quote-ticker:hover .quote-ticker-track {
+    .quote-ticker:hover .quote-track {
       animation-play-state: paused;
     }
 
@@ -169,21 +137,15 @@
     }
 
     /* Views */
-    .view {
-      display: none;
-      animation: fadeUp 0.28s ease;
-    }
-
-    .view.active {
-      display: block;
-    }
+    .view { display: none; animation: fadeUp 0.24s ease; }
+    .view.active { display: block; }
 
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
+      from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Glass Cards */
+    /* Soft Glass Cards */
     .card {
       background: var(--glass);
       border: 1px solid var(--glass-border);
@@ -204,59 +166,66 @@
     }
 
     .card-title {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      color: #0f172a;
     }
 
     .card-sub {
       font-size: 12px;
       color: var(--muted);
+      font-weight: 500;
     }
 
-    /* Hero Card with Progress Ring */
-    .hero-card {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.14), rgba(167, 139, 250, 0.10), rgba(15, 23, 42, 0.55));
-      border: 1px solid var(--glass-border-strong);
+    /* Hero Gradient Card (matches reference Days banner aesthetic) */
+    .hero-banner {
+      background: var(--accent-grad);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 14px 30px rgba(139, 140, 246, 0.28);
     }
 
     .hero-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
 
-    .hero-greeting {
-      font-size: 12px;
-      color: var(--accent);
+    .hero-label {
+      font-size: 13px;
+      opacity: 0.92;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
     }
 
-    .hero-title {
-      font-size: 22px;
+    .hero-big {
+      font-size: 36px;
       font-weight: 800;
-      margin: 4px 0 6px;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      margin: 4px 0;
+    }
+
+    .hero-meta {
+      font-size: 12.5px;
+      opacity: 0.92;
     }
 
     .hero-ring-wrap {
       position: relative;
-      width: 78px;
-      height: 78px;
+      width: 74px;
+      height: 74px;
       flex-shrink: 0;
       display: grid;
       place-items: center;
     }
 
     .hero-ring-wrap svg {
-      width: 78px;
-      height: 78px;
+      width: 74px;
+      height: 74px;
       transform: rotate(-90deg);
     }
 
@@ -266,339 +235,239 @@
       line-height: 1.05;
     }
 
-    .hero-ring-pct {
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .hero-ring-sub {
-      font-size: 9px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
+    .hero-ring-pct { font-size: 15px; font-weight: 800; }
+    .hero-ring-sub { font-size: 9px; opacity: 0.85; text-transform: uppercase; }
 
     .hero-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--glass-border);
-      padding: 6px 11px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 12px;
-      color: #e2e8f0;
-      font-weight: 600;
-    }
-
-    .chip.clickable {
-      cursor: pointer;
-    }
-
-    .chip.clickable:active {
-      transform: scale(0.96);
-    }
-
-    .chip-accent {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.14);
-      color: #bae6fd;
-    }
-
-    .chip-good {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.14);
-      color: #a7f3d0;
-    }
-
-    .chip-warn {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.14);
-      color: #fde68a;
-    }
-
-    /* Focus Input */
-    .focus-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-      align-items: center;
-    }
-
-    .focus-input {
-      flex: 1;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 9px 12px;
-      color: var(--text);
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s ease;
-    }
-
-    .focus-input:focus {
-      border-color: var(--accent);
-    }
-
-    /* Stats Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .mini-stat {
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-sm);
-      padding: 12px;
-    }
-
-    .mini-label {
-      font-size: 11px;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .mini-value {
-      font-size: 20px;
-      font-weight: 800;
-      margin-top: 2px;
-      letter-spacing: -0.02em;
-    }
-
-    .mini-note {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* Quick Log Strip */
-    .quick-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .quick-btn {
-      background: rgba(255, 255, 255, 0.07);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 10px 8px;
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s, border-color 0.2s;
-    }
-
-    .quick-btn:active {
-      transform: scale(0.92);
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-    }
-
-    .quick-btn span.icon {
-      font-size: 17px;
-    }
-
-    /* SVG Charts */
-    .chart-box {
-      position: relative;
-      width: 100%;
-      height: 185px;
-      margin-top: 6px;
-    }
-
-    .chart-svg {
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .chart-dot {
-      cursor: pointer;
-      transition: r 0.15s ease;
-    }
-
-    .chart-tooltip {
-      position: absolute;
-      background: rgba(15, 23, 42, 0.94);
-      border: 1px solid var(--glass-border-strong);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11px;
-      color: #f8fafc;
-      pointer-events: none;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(12px);
-      transform: translate(-50%, -115%);
-      z-index: 15;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    .chart-tooltip.show {
-      opacity: 1;
-    }
-
-    /* Modern Success / Failed Glass Cards (Days tab) */
-    .status-choice-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 10px 0 6px;
-    }
-
-    .status-card-btn {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 18px 12px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1.5px solid var(--glass-border);
-      color: var(--text);
-      cursor: pointer;
-      font-family: inherit;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    }
-
-    .status-card-btn:active {
-      transform: scale(0.94);
-    }
-
-    .status-card-btn .status-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      font-size: 20px;
-      background: rgba(255, 255, 255, 0.07);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .status-card-btn .status-name {
-      font-size: 15px;
       font-weight: 700;
     }
 
-    .status-card-btn .status-desc {
-      font-size: 11px;
-      color: var(--muted);
+    /* 7-Day Strip (Image 2 style) */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
     }
 
-    .status-card-btn.success.selected {
-      background: var(--good-bg);
-      border-color: var(--good);
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2), 0 8px 24px rgba(16, 185, 129, 0.22);
+    .day-pill {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.18s ease;
     }
 
-    .status-card-btn.success.selected .status-icon {
-      background: var(--good);
-      color: #052e16;
-      box-shadow: 0 0 18px rgba(16, 185, 129, 0.65);
-    }
-
-    .status-card-btn.failed.selected {
-      background: var(--bad-bg);
-      border-color: var(--bad);
-      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2), 0 8px 24px rgba(244, 63, 94, 0.22);
-    }
-
-    .status-card-btn.failed.selected .status-icon {
-      background: var(--bad);
+    .day-pill.active {
+      background: var(--dark-pill);
+      border-color: var(--dark-pill);
       color: #fff;
-      box-shadow: 0 0 18px rgba(244, 63, 94, 0.65);
     }
 
-    /* Milestones & Lists */
-    .milestone-list, .day-history, .food-list {
+    .day-pill-name { font-size: 10px; font-weight: 700; opacity: 0.75; }
+    .day-pill-num { font-size: 15px; font-weight: 800; margin: 2px 0; }
+    .day-pill-mark { font-size: 11px; font-weight: 800; min-height: 15px; }
+    .mark-ok { color: var(--good); }
+    .mark-bad { color: var(--bad); }
+
+    /* Stats & Concentric Ring */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .mini-stat {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+    }
+
+    .mini-label { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .mini-value { font-size: 19px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .mini-note { font-size: 11px; color: var(--muted); }
+
+    /* Samsung-style Bar Chart */
+    .samsung-chart {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      align-items: end;
+      height: 148px;
+      padding: 10px 4px 0;
+      position: relative;
+    }
+
+    .samsung-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 6px;
+      cursor: pointer;
     }
 
+    .samsung-track {
+      width: 100%;
+      max-width: 24px;
+      height: 104px;
+      background: rgba(15, 23, 42, 0.08);
+      border-radius: 999px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .samsung-fill {
+      width: 100%;
+      border-radius: 999px;
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 6px;
+    }
+
+    .samsung-fill.cal { background: linear-gradient(180deg, #8b8cf6, #e07a9f); }
+    .samsung-fill.sleep { background: linear-gradient(180deg, #5ba4e5, #6366f1); }
+
+    .samsung-lbl { font-size: 10px; font-weight: 700; color: var(--muted); }
+    .samsung-val { font-size: 10px; font-weight: 800; color: #0f172a; }
+
+    /* Success / Failed Buttons (Reference 2nd image style) */
+    .status-row {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .btn-success-pill {
+      background: var(--dark-pill);
+      color: #fff;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(35, 34, 45, 0.22);
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-success-pill.selected {
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.38), 0 8px 22px rgba(22, 163, 74, 0.28);
+    }
+
+    .btn-failed-pill {
+      background: rgba(255, 255, 255, 0.82);
+      color: #1e293b;
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 15px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.18s ease;
+    }
+
+    .btn-failed-pill.selected {
+      background: var(--bad-bg);
+      color: var(--bad);
+      border-color: var(--bad);
+    }
+
+    .btn-success-pill:active, .btn-failed-pill:active { transform: scale(0.96); }
+
+    /* Day & Night Sleep Animation */
+    .sky-anim {
+      position: relative;
+      height: 92px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      color: #fff;
+      transition: background 0.5s ease;
+    }
+
+    .sky-anim.night {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #0f172a 100%);
+    }
+
+    .sky-anim.day {
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 60%, #f472b6 100%);
+    }
+
+    .celestial {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: #fde047;
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.75);
+      animation: floatBody 3.6s ease-in-out infinite;
+    }
+
+    @keyframes floatBody {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Lists & Badges */
+    .list-stack { display: flex; flex-direction: column; gap: 8px; }
     .row-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid var(--glass-border);
-      border-radius: 14px;
+      padding: 11px 13px;
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
     }
 
     .row-item.best-day {
-      border-color: rgba(245, 158, 11, 0.55);
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(255, 255, 255, 0.04));
+      border-color: #eab308;
+      background: rgba(254, 249, 195, 0.85);
     }
 
     .badge {
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
     }
+    .badge-good { background: var(--good-bg); color: var(--good); }
+    .badge-bad { background: var(--bad-bg); color: var(--bad); }
+    .badge-gold { background: rgba(234, 179, 8, 0.22); color: #92400e; }
+    .badge-muted { background: rgba(15, 23, 42, 0.08); color: var(--muted); }
 
-    .badge-good { background: var(--good-bg); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-bad { background: var(--bad-bg); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
-    .badge-gold { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
-    .badge-muted { background: rgba(255, 255, 255, 0.08); color: var(--muted); }
-
-    /* Forms */
-    .field {
-      margin-bottom: 10px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
+    /* Inputs & Buttons */
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
     .input, select {
       width: 100%;
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
       padding: 10px 12px;
-      color: var(--text);
+      color: var(--ink);
       font-size: 14px;
       outline: none;
-    }
-
-    .input:focus, select:focus {
-      border-color: var(--accent);
     }
 
     .btn {
@@ -607,37 +476,28 @@
       justify-content: center;
       gap: 6px;
       padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.82);
+      color: var(--ink);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.96);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #070b14;
+      background: var(--dark-pill);
+      color: #fff;
       border: none;
     }
 
     .btn-danger {
       background: var(--bad-bg);
-      color: #fda4af;
-      border-color: rgba(244, 63, 94, 0.4);
+      color: var(--bad);
+      border-color: rgba(225, 29, 72, 0.3);
     }
 
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 10px;
-    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
 
     /* Bottom Navigation */
     .bottom-nav {
@@ -647,16 +507,16 @@
       transform: translateX(-50%);
       width: calc(100% - 24px);
       max-width: 496px;
-      background: rgba(11, 16, 32, 0.82);
-      border: 1px solid var(--glass-border-strong);
-      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
       padding: 6px;
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 12px 30px rgba(30, 41, 59, 0.14);
       z-index: 40;
     }
 
@@ -665,166 +525,102 @@
       border: none;
       color: var(--muted);
       padding: 8px 4px;
-      border-radius: 14px;
+      border-radius: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 2px;
       font-size: 10px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, color 0.2s;
     }
 
-    .nav-btn span.ic {
-      font-size: 17px;
-      line-height: 1.1;
-    }
-
-    .nav-btn.active {
-      background: rgba(56, 189, 248, 0.16);
-      color: #fff;
-    }
+    .nav-btn span.ic { font-size: 18px; }
+    .nav-btn.active { background: rgba(139, 140, 246, 0.16); color: #4338ca; }
 
     /* Quote Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 14, 0.72);
+      background: rgba(15, 23, 42, 0.45);
       backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 18px;
       z-index: 60;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-      animation: fadeUp 0.2s ease;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
-      max-width: 440px;
-      background: linear-gradient(155deg, rgba(30, 41, 59, 0.94), rgba(15, 23, 42, 0.96));
-      border: 1px solid var(--glass-border-strong);
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid #fff;
       border-radius: 24px;
       padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
     }
 
-    .quote-text-large {
-      font-size: 17px;
-      line-height: 1.55;
-      color: #f8fafc;
-      margin: 14px 0 10px;
-      font-weight: 500;
-    }
+    .quote-text-large { font-size: 17px; line-height: 1.55; margin: 12px 0 8px; font-weight: 600; color: #0f172a; }
+    .quote-source { font-size: 13px; color: #6d28d9; font-weight: 700; margin-bottom: 16px; }
 
-    .quote-source {
-      font-size: 13px;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-
-    /* Toast with Undo */
+    /* Toast */
     .toast {
       position: fixed;
       bottom: 84px;
       left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid var(--glass-border-strong);
+      transform: translateX(-50%) translateY(14px);
+      background: var(--dark-pill);
+      color: #fff;
       border-radius: 999px;
       padding: 9px 16px;
       display: flex;
       align-items: center;
       gap: 10px;
       font-size: 13px;
-      color: #f8fafc;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.2s, transform 0.2s;
       z-index: 70;
     }
+    .toast.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .toast-undo { background: rgba(255, 255, 255, 0.2); border: none; color: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .toast.show {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .toast-undo {
-      background: rgba(56, 189, 248, 0.2);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .progress-bar-bg {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-      margin-top: 8px;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2));
-      transition: width 0.35s ease;
-    }
+    .progress-bar-bg { height: 9px; border-radius: 999px; background: rgba(15, 23, 42, 0.08); overflow: hidden; }
+    .progress-bar-fill { height: 100%; border-radius: 999px; background: var(--accent-grad); transition: width 0.35s ease; }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Top Header -->
     <header class="topbar">
-      <div class="brand">
-        <div class="brand-logo">C</div>
-        <div>
-          <div class="brand-title">Chlng</div>
-          <span class="brand-sub" id="todayDateLabel">Today</span>
-        </div>
+      <div>
+        <div class="brand-title">Chlng</div>
+        <span class="brand-sub" id="todayDateLabel">Today</span>
       </div>
 
-      <!-- Auto-scrolling Quote Pill (VISIBLE ONLY ON HOME) -->
+      <!-- Auto-scrolling Quote Pill (Home only) -->
       <button type="button" id="homeQuoteTicker" class="quote-ticker" title="Tap to read full quote">
-        <span class="quote-ticker-dot"></span>
-        <span class="quote-ticker-window">
-          <span class="quote-ticker-track" id="homeQuoteTickerText">Loading inspiration...</span>
+        <span class="quote-dot"></span>
+        <span class="quote-window">
+          <span class="quote-track" id="homeQuoteTickerText">Loading inspiration...</span>
         </span>
       </button>
     </header>
 
     <!-- HOME VIEW -->
     <main id="view-home" class="view active">
-      <section class="card hero-card">
+      <section class="hero-banner">
         <div class="hero-top">
           <div>
-            <div class="hero-greeting" id="challengeTitleLabel">Active Challenge</div>
-            <div class="hero-title" id="heroHeadline">Keep showing up</div>
-            <div class="card-sub" id="heroSubline">Every small win compounds.</div>
+            <div class="hero-label" id="homeChallengeName">My challenge</div>
+            <div class="hero-big" id="homeStreakBig">0 days</div>
+            <div class="hero-meta" id="homeStreakMeta">streak · best 0 · consistency 0%</div>
           </div>
-          <div class="hero-ring-wrap" title="Today's habit completion">
+          <div class="hero-ring-wrap">
             <svg viewBox="0 0 80 80">
-              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="6"></circle>
-              <circle id="heroRingCircle" cx="40" cy="40" r="33" fill="none" stroke="url(#ringGrad)" stroke-width="6" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
-              <defs>
-                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8"></stop>
-                  <stop offset="100%" stop-color="#a78bfa"></stop>
-                </linearGradient>
-              </defs>
+              <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="6"></circle>
+              <circle id="heroRingCircle" cx="40" cy="40" r="33" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="207.35" stroke-dashoffset="207.35"></circle>
             </svg>
             <div class="hero-ring-label">
               <div class="hero-ring-pct" id="heroRingPct">0%</div>
@@ -832,179 +628,142 @@
             </div>
           </div>
         </div>
-
-        <!-- Hero Chips incl. BMI (Option 1B) -->
         <div class="hero-chips">
-          <span class="chip chip-good" id="heroStreakChip">🔥 0d Streak</span>
-          <span class="chip chip-accent" id="heroBmiChip">BMI —</span>
+          <span class="chip" id="heroBmiChip">BMI —</span>
+          <span class="chip" id="heroTargetCalChip">Target 2000 calories</span>
           <span class="chip" id="heroWaterChip">💧 0 glasses</span>
         </div>
+      </section>
 
-        <!-- One-Tap Focus Intention -->
-        <div class="focus-row">
-          <input id="dailyFocusInput" class="focus-input" type="text" placeholder="Today's #1 focus..." maxlength="100" />
+      <!-- Concentric Health Overview Ring (Image 2 style) -->
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">Health Overview</h3>
+          <span class="card-sub" id="overviewSub">Today's balance</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:14px;">
+          <svg id="concentricRings" width="112" height="112" viewBox="0 0 120 120" style="flex-shrink:0;"></svg>
+          <div class="grid-2" style="flex:1; gap:8px;">
+            <div class="mini-stat">
+              <div class="mini-label">Calories</div>
+              <div class="mini-value" id="homeCalVal">0</div>
+              <div class="mini-note">calories today</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-label">Sleep</div>
+              <div class="mini-value" id="homeSleepVal">0h</div>
+              <div class="mini-note">last logged</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-label">BMI</div>
+              <div class="mini-value" id="homeBmiVal">—</div>
+              <div class="mini-note" id="homeBmiCat">Set height/wt</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-label">Consistency</div>
+              <div class="mini-value" id="homeConsistencyVal">0%</div>
+              <div class="mini-note" id="homeStreakHint">7-day pulse</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <input id="dailyFocusInput" class="input" type="text" placeholder="Today's #1 focus..." maxlength="100" />
           <button id="saveFocusBtn" class="btn btn-primary btn-sm" type="button">Save</button>
         </div>
       </section>
 
-      <!-- Quick-Log Strip (Option 5C) -->
-      <section class="card">
-        <div class="card-header" style="margin-bottom:8px;">
-          <h3 class="card-title">⚡ Quick Log</h3>
-          <span class="card-sub">One tap with undo</span>
-        </div>
-        <div class="quick-strip">
-          <button type="button" class="quick-btn" id="quickWaterBtn">
-            <span class="icon">💧</span>
-            <span>+1 Water</span>
-          </button>
-          <button type="button" class="quick-btn" id="quickSnackBtn">
-            <span class="icon">🍎</span>
-            <span>+100 cal</span>
-          </button>
-          <button type="button" class="quick-btn" id="quickSleepBtn">
-            <span class="icon">🌙</span>
-            <span>+0.5h Sleep</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- Momentum & Daily Pulse + Consistency Score -->
+      <!-- Samsung UI Calorie Trend -->
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">📈 Momentum &amp; Daily Pulse</h3>
-          <span class="badge badge-gold" id="consistencyBadge">Score: —</span>
+          <h3 class="card-title">Calorie Trend</h3>
+          <span class="card-sub" id="calTargetSub">Target: 2000 calories</span>
         </div>
-        <div class="grid-3">
-          <div class="mini-stat">
-            <div class="mini-label">Momentum</div>
-            <div class="mini-value" id="momentumVal">0%</div>
-            <div class="mini-note">Last 7 days</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-label">Calories</div>
-            <div class="mini-value" id="homeCalVal">0</div>
-            <div class="mini-note" id="homeCalUnitNote">calories today</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-label">Sleep</div>
-            <div class="mini-value" id="homeSleepVal">0h</div>
-            <div class="mini-note">Last logged</div>
-          </div>
-        </div>
-        <div id="streakHintLine" class="card-sub" style="margin-top:10px;"></div>
+        <div class="samsung-chart" id="calSamsungChart"></div>
       </section>
 
-      <!-- BMI Summary Card (with shortcut if missing) -->
+      <!-- Samsung UI Sleep Hours -->
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">⚖️ BMI &amp; Body Balance</h3>
-          <button type="button" class="btn btn-sm" id="bmiShortcutBtn">Set height / weight</button>
+          <h3 class="card-title">Sleep Hours</h3>
+          <span class="card-sub" id="sleepTargetSub">Target: 8h</span>
         </div>
-        <div class="grid-2">
-          <div class="mini-stat">
-            <div class="mini-label">BMI</div>
-            <div class="mini-value" id="homeBmiVal">—</div>
-            <div class="mini-note" id="homeBmiCategory">Add height &amp; weight</div>
-          </div>
-          <div class="mini-stat">
-            <div class="mini-label">Daily Target</div>
-            <div class="mini-value" id="homeTargetCalVal">2000</div>
-            <div class="mini-note">calories / day</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Calorie Trend SVG Area Chart (Option 2B) -->
-      <section class="card">
-        <div class="card-header">
-          <h3 class="card-title">🔥 Calorie Trend</h3>
-          <span class="card-sub">Last 7 days (calories)</span>
-        </div>
-        <div class="chart-box" id="calChartBox">
-          <svg id="calTrendSvg" class="chart-svg"></svg>
-          <div id="calChartTooltip" class="chart-tooltip"></div>
-        </div>
-      </section>
-
-      <!-- Sleep Hours SVG Area Chart (Option 2B) -->
-      <section class="card">
-        <div class="card-header">
-          <h3 class="card-title">🌙 Sleep Hours Trend</h3>
-          <span class="card-sub">Last 7 days (hours)</span>
-        </div>
-        <div class="chart-box" id="sleepChartBox">
-          <svg id="sleepTrendSvg" class="chart-svg"></svg>
-          <div id="sleepChartTooltip" class="chart-tooltip"></div>
-        </div>
-      </section>
-
-      <!-- Milestones (Kept intact) -->
-      <section class="card">
-        <div class="card-header">
-          <h3 class="card-title">🏆 Milestones</h3>
-          <span class="card-sub" id="milestoneCountLabel">0 unlocked</span>
-        </div>
-        <div class="milestone-list" id="milestoneList"></div>
+        <div class="samsung-chart" id="sleepSamsungChart"></div>
       </section>
     </main>
 
-    <!-- DAYS VIEW -->
+    <!-- DAYS VIEW (Image 1 style + Milestones moved here) -->
     <main id="view-days" class="view">
+      <div class="card-header" style="padding:0 4px;">
+        <h2 class="brand-title" style="font-size:28px;">Day Count</h2>
+        <input type="date" id="dayPicker" class="input" style="width:auto; padding:8px 12px; font-weight:700;" />
+      </div>
+
+      <section class="hero-banner">
+        <div class="hero-label" id="daysChallengeName">My challenge</div>
+        <div class="hero-big" id="daysElapsedBig">0 days</div>
+        <div class="hero-meta" id="daysStatsMeta">elapsed · confirmed 0 · longest 0 · total 0</div>
+      </section>
+
       <section class="card">
-        <div class="card-header">
-          <h3 class="card-title">📅 Daily Check-In</h3>
-          <span class="badge badge-muted" id="selectedDayStatusBadge">Unlogged</span>
-        </div>
-        <div class="field">
-          <label for="dayPicker">Select Date</label>
-          <input type="date" id="dayPicker" class="input" />
-        </div>
+        <div class="week-strip" id="daysWeekStrip"></div>
+      </section>
 
-        <!-- Redesigned Modern Glass Success / Failed Cards (Option 4A) -->
-        <div class="status-choice-grid">
-          <button type="button" id="btnMarkSuccess" class="status-card-btn success">
-            <span class="status-icon">✓</span>
-            <span class="status-name">Success</span>
-            <span class="status-desc">Hit my daily goal</span>
-          </button>
-          <button type="button" id="btnMarkFailed" class="status-card-btn failed">
-            <span class="status-icon">✕</span>
-            <span class="status-name">Failed</span>
-            <span class="status-desc">Reset &amp; learn</span>
-          </button>
+      <section class="card">
+        <div class="card-title" id="howWasLabel" style="margin-bottom:4px;">How was today?</div>
+        <div class="status-row">
+          <button type="button" id="btnMarkSuccess" class="btn-success-pill">✓ Success</button>
+          <button type="button" id="btnMarkFailed" class="btn-failed-pill">✕ Failed</button>
         </div>
-
-        <div class="field" style="margin-top:10px;">
-          <label for="dayNoteInput">Day Note (optional)</label>
-          <input type="text" id="dayNoteInput" class="input" placeholder="How did today go?" />
+        <div class="field" style="margin-top:12px;">
+          <label for="dayNoteInput">Day Note</label>
+          <input type="text" id="dayNoteInput" class="input" placeholder="Write a quick note..." />
         </div>
         <button type="button" id="saveDayNoteBtn" class="btn btn-primary" style="width:100%;">Save Note</button>
       </section>
 
+      <!-- Milestones moved from Home to Days -->
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">🗂️ Recent History</h3>
+          <h3 class="card-title">🏆 Milestones</h3>
+          <span class="card-sub" id="milestoneCountLabel">0/6 unlocked</span>
+        </div>
+        <div class="list-stack" id="milestoneList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recent History</h3>
           <span class="card-sub">Gold = Best Day</span>
         </div>
-        <div class="day-history" id="dayHistoryList"></div>
+        <div class="list-stack" id="dayHistoryList"></div>
       </section>
     </main>
 
-    <!-- SLEEP VIEW -->
+    <!-- SLEEP VIEW (Day/Night animation + Auto AM/PM calculation) -->
     <main id="view-sleep" class="view">
       <section class="card">
-        <div class="card-header">
-          <h3 class="card-title">🌙 Log Sleep</h3>
-          <span class="card-sub" id="sleepTargetLabel">Target: 8h</span>
+        <div class="sky-anim night" id="sleepSkyAnim">
+          <div>
+            <div style="font-size:12px; opacity:0.85; font-weight:700;" id="sleepSkyMode">NIGHT CYCLE</div>
+            <div style="font-size:26px; font-weight:800;" id="sleepCalcDisplay">0h 0m</div>
+            <div style="font-size:12px; opacity:0.9;">Auto-calculated from bedtime &amp; wake time</div>
+          </div>
+          <div class="celestial" id="sleepCelestial"></div>
         </div>
+
         <div class="field">
           <label for="sleepDateInput">Date</label>
           <input type="date" id="sleepDateInput" class="input" />
         </div>
-        <div class="field">
-          <label for="sleepHoursInput">Hours Slept</label>
-          <input type="number" step="0.25" min="0" max="24" id="sleepHoursInput" class="input" placeholder="e.g. 7.5" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="sleepBedInput">Bedtime (AM/PM)</label>
+            <input type="time" id="sleepBedInput" class="input" value="23:00" />
+          </div>
+          <div class="field">
+            <label for="sleepWakeInput">Wake Time (AM/PM)</label>
+            <input type="time" id="sleepWakeInput" class="input" value="07:00" />
+          </div>
         </div>
         <div class="field">
           <label for="sleepQualityInput">Quality</label>
@@ -1020,10 +779,10 @@
 
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">📊 Sleep Overview</h3>
-          <span class="card-sub">Last 7 entries</span>
+          <h3 class="card-title">Sleep History</h3>
+          <span class="card-sub" id="sleepTargetLabel">Target: 8h</span>
         </div>
-        <div class="day-history" id="sleepHistoryList"></div>
+        <div class="list-stack" id="sleepHistoryList"></div>
       </section>
     </main>
 
@@ -1031,26 +790,28 @@
     <main id="view-food" class="view">
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">🍽️ Food &amp; Calories</h3>
+          <h3 class="card-title">Food &amp; Calories</h3>
           <span class="badge badge-muted" id="foodTotalBadge">0 calories</span>
         </div>
-        <div class="progress-bar-bg" style="margin-bottom:14px;">
+        <div class="progress-bar-bg" style="margin-bottom:12px;">
           <div id="foodProgressBar" class="progress-bar-fill" style="width:0%;"></div>
         </div>
-        <div class="field">
-          <label for="foodNameInput">Food / Meal Name</label>
-          <input type="text" id="foodNameInput" class="input" placeholder="e.g. Oats & Banana" />
-        </div>
-        <div class="field">
-          <label for="foodCalInput">Calories</label>
-          <input type="number" min="0" step="1" id="foodCalInput" class="input" placeholder="e.g. 350" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="foodNameInput">Meal Name</label>
+            <input type="text" id="foodNameInput" class="input" placeholder="e.g. Rice & Chicken" />
+          </div>
+          <div class="field">
+            <label for="foodCalInput">Calories</label>
+            <input type="number" min="0" step="1" id="foodCalInput" class="input" placeholder="e.g. 450" />
+          </div>
         </div>
         <button type="button" id="addFoodBtn" class="btn btn-primary" style="width:100%;">Add Meal</button>
       </section>
 
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">💧 Water Tracker</h3>
+          <h3 class="card-title">Water Intake</h3>
           <span class="card-sub" id="waterCountLabel">0 glasses</span>
         </div>
         <div style="display:flex; gap:8px;">
@@ -1061,67 +822,78 @@
 
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">📝 Today's Log</h3>
-          <span class="card-sub" id="foodDateSub">Today</span>
+          <h3 class="card-title">Today's Meals</h3>
         </div>
-        <div class="food-list" id="foodList"></div>
+        <div class="list-stack" id="foodList"></div>
       </section>
     </main>
 
-    <!-- PROFILE VIEW -->
+    <!-- PROFILE VIEW (Challenges unchanged + Feet/Inches height + Auto BMI & Target Calories) -->
     <main id="view-profile" class="view">
-      <!-- Challenges (Kept intact) -->
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">🎯 Challenges</h3>
+          <h3 class="card-title">Challenge</h3>
         </div>
         <div class="field">
-          <label for="challengeNameInput">Challenge Name</label>
-          <input type="text" id="challengeNameInput" class="input" placeholder="e.g. 30-Day Discipline" />
+          <label for="challengeNameInput">Name</label>
+          <input type="text" id="challengeNameInput" class="input" placeholder="My challenge" />
         </div>
-        <div class="field">
-          <label for="challengeGoalDaysInput">Goal Days</label>
-          <input type="number" id="challengeGoalDaysInput" class="input" min="1" max="365" value="30" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="challengeStartInput">Start date</label>
+            <input type="date" id="challengeStartInput" class="input" />
+          </div>
+          <div class="field">
+            <label for="challengeGoalDaysInput">Goal days</label>
+            <input type="number" id="challengeGoalDaysInput" class="input" min="1" max="365" value="30" />
+          </div>
         </div>
         <button type="button" id="saveChallengeBtn" class="btn btn-primary" style="width:100%;">Save Challenge</button>
       </section>
 
-      <!-- Body & Goals (BMI + Calorie Target) -->
-      <section class="card" id="bodyGoalsCard">
+      <section class="card">
         <div class="card-header">
-          <h3 class="card-title">⚖️ Body and Goals</h3>
-          <span class="badge badge-muted" id="profileBmiBadge">BMI —</span>
+          <h3 class="card-title">Body, BMI &amp; Target Calories</h3>
+          <span class="badge badge-gold" id="profileBmiBadge">BMI —</span>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="field">
-            <label for="profileHeightInput">Height (cm)</label>
-            <input type="number" id="profileHeightInput" class="input" placeholder="e.g. 172" />
+            <label for="profileFeetInput">Height (ft)</label>
+            <input type="number" min="0" max="9" id="profileFeetInput" class="input" placeholder="5" />
+          </div>
+          <div class="field">
+            <label for="profileInchesInput">Height (in)</label>
+            <input type="number" min="0" max="11" step="0.5" id="profileInchesInput" class="input" placeholder="8" />
           </div>
           <div class="field">
             <label for="profileAgeInput">Age</label>
-            <input type="number" id="profileAgeInput" class="input" placeholder="e.g. 22" />
+            <input type="number" min="1" max="120" id="profileAgeInput" class="input" placeholder="22" />
           </div>
         </div>
         <div class="grid-2">
           <div class="field">
             <label for="profileWeightInput">Weight (kg)</label>
-            <input type="number" step="0.1" id="profileWeightInput" class="input" placeholder="e.g. 68" />
+            <input type="number" step="0.1" id="profileWeightInput" class="input" placeholder="68" />
           </div>
           <div class="field">
-            <label for="profileTargetCalInput">Daily Target (calories)</label>
-            <input type="number" id="profileTargetCalInput" class="input" placeholder="e.g. 2000" />
+            <label for="profileSexInput">Sex (for calorie calc)</label>
+            <select id="profileSexInput">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
           </div>
         </div>
-        <div class="field">
-          <label for="profileSleepTargetInput">Sleep Target (hours)</label>
-          <input type="number" step="0.5" id="profileSleepTargetInput" class="input" placeholder="e.g. 8" />
+        <div class="mini-stat" style="margin-bottom:10px;">
+          <div class="mini-label">Auto Daily Target Calories (from BMI &amp; Profile)</div>
+          <div class="mini-value" id="profileAutoCalPreview">2000 calories</div>
+          <div class="mini-note" id="profileBmiStatusText">Enter height (ft/in), weight, and age</div>
         </div>
-        <button type="button" id="saveProfileBtn" class="btn btn-primary" style="width:100%;">Save Body &amp; Goals</button>
+        <button type="button" id="saveProfileBtn" class="btn btn-primary" style="width:100%;">Save &amp; Recalculate</button>
       </section>
 
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">💾 Data Backup</h3>
+          <h3 class="card-title">Backup</h3>
         </div>
         <div style="display:flex; gap:8px;">
           <button type="button" id="exportDataBtn" class="btn" style="flex:1;">Export JSON</button>
@@ -1133,33 +905,18 @@
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-view="home">
-      <span class="ic">🏠</span>
-      <span>Home</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="days">
-      <span class="ic">📅</span>
-      <span>Days</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="sleep">
-      <span class="ic">🌙</span>
-      <span>Sleep</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="food">
-      <span class="ic">🍽️</span>
-      <span>Food</span>
-    </button>
-    <button type="button" class="nav-btn" data-view="profile">
-      <span class="ic">👤</span>
-      <span>Profile</span>
-    </button>
+    <button type="button" class="nav-btn active" data-view="home"><span class="ic">🏠</span><span>Home</span></button>
+    <button type="button" class="nav-btn" data-view="days"><span class="ic">🔥</span><span>Days</span></button>
+    <button type="button" class="nav-btn" data-view="sleep"><span class="ic">🌙</span><span>Sleep</span></button>
+    <button type="button" class="nav-btn" data-view="food"><span class="ic">🍽️</span><span>Food</span></button>
+    <button type="button" class="nav-btn" data-view="profile"><span class="ic">👤</span><span>Profile</span></button>
   </nav>
 
-  <!-- Quote Details Modal -->
+  <!-- Quote Modal -->
   <div id="quoteModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="card-header" style="margin-bottom:4px;">
-        <span class="badge badge-gold" id="modalQuoteCategory">Inspiration</span>
+        <span class="badge badge-gold" id="modalQuoteCategory">Quran</span>
         <button type="button" id="closeQuoteModalBtn" class="btn btn-sm">Close</button>
       </div>
       <div class="quote-text-large" id="modalQuoteText"></div>
@@ -1171,7 +928,6 @@
     </div>
   </div>
 
-  <!-- Toast with Undo -->
   <div id="toast" class="toast">
     <span id="toastText">Saved</span>
     <button type="button" id="toastUndoBtn" class="toast-undo" style="display:none;">Undo</button>
