@@ -198,20 +198,15 @@
     const nowHour = new Date().getHours();
     const sky = document.getElementById("sleepSkyAnim");
     const celestial = document.getElementById("sleepCelestial");
-    sky.classList.remove("day", "evening", "night");
+    sky.classList.remove("day", "noon", "evening", "night");
     celestial.classList.remove("moon", "sunset");
-    if (nowHour >= 6 && nowHour < 17) {
-      sky.classList.add("day");
-      document.getElementById("sleepSkyMode").textContent = "DAYLIGHT SUN (6 AM – 5 PM)";
-    } else if (nowHour >= 17 && nowHour < 18) {
-      sky.classList.add("evening");
-      celestial.classList.add("sunset");
-      document.getElementById("sleepSkyMode").textContent = "EVENING SUNSET (5 PM – 6 PM)";
-    } else {
-      sky.classList.add("night");
-      celestial.classList.add("moon");
-      document.getElementById("sleepSkyMode").textContent = "NIGHT MOON (6 PM – 6 AM)";
-    }
+    const [phase, label, body] = nowHour >= 6 && nowHour < 12 ? ["day", "DAYLIGHT SUN (6 AM – 12 PM)", ""]
+      : nowHour >= 12 && nowHour < 17 ? ["noon", "AFTERNOON SUN (12 – 5 PM)", ""]
+      : nowHour >= 17 && nowHour < 19 ? ["evening", "EVENING SUNSET (5 – 7 PM)", "sunset"]
+      : ["night", "NIGHT MOON (7 PM – 6 AM)", "moon"];
+    sky.classList.add(phase);
+    if (body) celestial.classList.add(body);
+    document.getElementById("sleepSkyMode").textContent = label;
   }
 
   function computeStreak() {
@@ -335,6 +330,8 @@
 
   function switchView(view) {
     currentView = view;
+    if (view === "sleep") updateSleepPreview();
+    renderClasses();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     document.getElementById(`view-${view}`)?.classList.add("active");
     document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
@@ -421,9 +418,7 @@
 
   function renderAll() {
     const t = todayStr();
-    document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString(undefined, {
-      weekday: "short", month: "short", day: "numeric"
-    });
+    document.getElementById("todayDateLabel").textContent = new Date().toLocaleDateString("en-US", { weekday: "short" }) + `, ${new Date().getDate()} ` + new Date().toLocaleDateString("en-US", { month: "short" });
 
     const body = computeBodyMetrics();
     const targetCal = body.targetCal;
@@ -741,6 +736,105 @@
     });
   }
 
+  // Classes and routine (manual entry, repeats weekly, Saturday to Friday)
+  const CL_COLORS = ["#6366f1", "#ef6f61", "#e89b2c", "#16a34a", "#0d9488", "#3b82f6", "#db4b93", "#8b5cf6"];
+  const CL_DAYS = [["Sat", 6], ["Sun", 0], ["Mon", 1], ["Tue", 2], ["Wed", 3], ["Thu", 4], ["Fri", 5]];
+  let clSel = null, clEdit = null, clPicked = [], clColor = CL_COLORS[0];
+  const clEsc = (s) => String(s || "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+  const clKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const clPlus = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const clMin = (t) => Number(t.split(":")[0]) * 60 + Number(t.split(":")[1]);
+  const clTime = (t) => { const m = clMin(t), h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  const clOn = (d) => (state.classes || []).filter((c) => c.days.includes(d.getDay())).sort((a, b) => clMin(a.start) - clMin(b.start));
+  const clWeek = (d) => { const s = clPlus(d, -((d.getDay() + 1) % 7)); return CL_DAYS.map((_, i) => clPlus(s, i)); };
+
+  function clChart() {
+    const all = state.classes || [];
+    const from = Math.floor(Math.min(600, ...all.map((c) => clMin(c.start))) / 60);
+    const to = Math.ceil(Math.max(1260, ...all.map((c) => clMin(c.end))) / 60);
+    const px = 34, height = (to - from) * px + 14;
+    const head = clWeek(new Date()).map((d, i) => `<div style="padding-bottom:6px;${clKey(d) === clKey(new Date()) ? "color:#5749e6" : ""}">${CL_DAYS[i][0]}<br>${d.getDate()}</div>`).join("");
+    const hours = Array.from({ length: to - from + 1 }, (_, i) => `<span class="cl-hr" style="top:${i * px}px">${(from + i) % 12 || 12}${(from + i) % 24 < 12 ? "a" : "p"}</span>`).join("");
+    const cols = clWeek(new Date()).map((d) => {
+      const list = clOn(d), lanes = [];
+      const placed = list.map((c) => { let l = lanes.findIndex((end) => end <= clMin(c.start)); if (l < 0) l = lanes.length; lanes[l] = clMin(c.end); return [c, l]; });
+      return `<div class="cl-col">${placed.map(([c, l]) => `<button type="button" class="cl-block" data-edit="${c.id}" style="background:${c.color};top:${(clMin(c.start) / 60 - from) * px}px;height:${Math.max(20, ((clMin(c.end) - clMin(c.start)) / 60) * px - 2)}px;left:${(l * 100) / lanes.length}%;width:${100 / lanes.length - 2}%">${clEsc(c.name)}<br>${clEsc(c.sub)}</button>`).join("")}</div>`;
+    }).join("");
+    return `<div class="cl-grid"><div></div>${head}<div style="position:relative;height:${height}px">${hours}</div>${cols}</div>`;
+  }
+
+  function renderClasses() {
+    const chart = document.getElementById("routineChart"), body = document.getElementById("classesBody");
+    if (!chart || !body) return;
+    chart.innerHTML = clChart();
+    const now = new Date(), sel = clSel || now, mins = now.getHours() * 60 + now.getMinutes();
+    let next = null;
+    for (let i = 0; i < 8 && !next; i++) {
+      const c = clOn(clPlus(now, i)).find((x) => i > 0 || clMin(x.end) > mins);
+      if (c) next = [c, i === 0 ? "Today" : i === 1 ? "Tomorrow" : clPlus(now, i).toLocaleDateString("en-GB", { weekday: "long" })];
+    }
+    const list = clOn(sel);
+    body.innerHTML = `<div class="card-header"><div><h3 class="card-title">Classes</h3><span class="card-sub">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span></div><button type="button" class="btn btn-primary" data-add>+ Add</button></div>
+      <div class="cl-next"><small>NEXT CLASS</small>${next ? `<div style="font-size:30px;font-weight:800">${clEsc(next[0].name)}</div><div>${next[1]}, ${clTime(next[0].start)} – ${clTime(next[0].end)}</div>` : `<div style="font-size:20px;font-weight:700">No classes added yet</div>`}</div>
+      <div style="display:flex;justify-content:space-between"><button type="button" class="btn btn-sm" data-move="-7">‹</button><button type="button" class="btn btn-sm" data-move="0">Today</button><button type="button" class="btn btn-sm" data-move="7">›</button></div>
+      <div class="cl-week">${clWeek(sel).map((d, i) => `<button type="button" data-day="${clKey(d)}" class="${clKey(d) === clKey(sel) ? "on" : ""}">${CL_DAYS[i][0]}<b>${d.getDate()}</b><i>${clOn(d).length ? "•" : ""}</i></button>`).join("")}</div>
+      ${list.length ? list.map((c) => { const mark = (state.classLog || {})[`${clKey(sel)}|${c.id}`];
+        return `<div class="cl-card" style="border-color:${c.color};background:${c.color}1f"><div style="display:flex;justify-content:space-between"><b>${clEsc(c.name)}</b><button type="button" class="btn btn-sm" data-edit="${c.id}">Edit</button></div><div class="card-sub">${clEsc(c.sub)}</div><div style="margin:6px 0">${clTime(c.start)} – ${clTime(c.end)} · ${clMin(c.end) - clMin(c.start)} min</div><div class="grid-2"><button type="button" class="btn-success-pill ${mark === "a" ? "selected" : ""}" data-mark="a" data-id="${c.id}">✓ Attended</button><button type="button" class="btn-failed-pill ${mark === "m" ? "selected" : ""}" data-mark="m" data-id="${c.id}">✕ Missed</button></div></div>`; }).join("") : `<p class="card-sub">No classes on this day.</p>`}`;
+  }
+
+  function clPickers() {
+    document.getElementById("clDays").innerHTML = CL_DAYS.map(([n, v]) => `<button type="button" data-wd="${v}" class="${clPicked.includes(v) ? "on" : ""}">${n}</button>`).join("");
+    document.getElementById("clColors").innerHTML = CL_COLORS.map((c) => `<button type="button" aria-label="color" data-color="${c}" class="${c === clColor ? "on" : ""}" style="background:${c}"></button>`).join("");
+  }
+
+  function clOpen(id) {
+    const c = (state.classes || []).find((x) => x.id === id);
+    clEdit = c ? c.id : null;
+    clPicked = c ? [...c.days] : [];
+    clColor = c ? c.color : CL_COLORS[0];
+    [["clName", "name"], ["clSub", "sub"], ["clStart", "start"], ["clEnd", "end"]].forEach(([el, k]) => { document.getElementById(el).value = c ? c[k] : ""; });
+    document.getElementById("clTitle").textContent = c ? "Edit class" : "Add class";
+    document.getElementById("clDel").style.display = c ? "" : "none";
+    clPickers();
+    document.getElementById("classModal").classList.add("open");
+  }
+
+  function bindClasses() {
+    const close = () => document.getElementById("classModal").classList.remove("open");
+    const done = () => { saveState(); close(); renderClasses(); };
+    document.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-add],[data-edit],[data-move],[data-day],[data-mark],[data-wd],[data-color]");
+      if (!b) return;
+      const d = b.dataset;
+      if ("add" in d) return clOpen();
+      if (d.edit) return clOpen(d.edit);
+      if (d.wd) { const v = Number(d.wd); clPicked = clPicked.includes(v) ? clPicked.filter((x) => x !== v) : [...clPicked, v]; return clPickers(); }
+      if (d.color) { clColor = d.color; return clPickers(); }
+      if (d.move) clSel = d.move === "0" ? null : clPlus(clSel || new Date(), Number(d.move));
+      if (d.day) clSel = new Date(`${d.day}T00:00`);
+      if (d.mark) {
+        const k = `${clKey(clSel || new Date())}|${d.id}`;
+        state.classLog = state.classLog || {};
+        if (state.classLog[k] === d.mark) delete state.classLog[k]; else state.classLog[k] = d.mark;
+        saveState();
+      }
+      renderClasses();
+    });
+    document.getElementById("clCancel").addEventListener("click", close);
+    document.getElementById("clSave").addEventListener("click", () => {
+      const v = (id) => document.getElementById(id).value.trim();
+      const c = { id: clEdit || `c${Date.now()}`, name: v("clName"), sub: v("clSub"), start: v("clStart"), end: v("clEnd"), days: clPicked, color: clColor };
+      if (!c.name || !c.days.length || !c.start || !c.end || clMin(c.end) <= clMin(c.start)) return showToast("Add name, day, and an end time after the start");
+      state.classes = [...(state.classes || []).filter((x) => x.id !== c.id), c];
+      done();
+    });
+    document.getElementById("clDel").addEventListener("click", () => {
+      if (!confirm("Delete this class?")) return;
+      state.classes = state.classes.filter((x) => x.id !== clEdit);
+      done();
+    });
+  }
+
   async function init() {
     const saved = await loadState();
     if (saved) {
@@ -751,9 +845,11 @@
     }
     populateFoodSelect();
     bindEvents();
+    bindClasses();
     updateSleepPreview();
     startQuoteRotation();
     renderAll();
+    renderClasses();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
