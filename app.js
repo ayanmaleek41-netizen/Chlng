@@ -737,8 +737,9 @@
   }
 
   // Classes and routine (manual entry, repeats weekly, Saturday to Friday)
-  const CL_COLORS = ["#6366f1", "#ef6f61", "#e89b2c", "#16a34a", "#0d9488", "#3b82f6", "#db4b93", "#8b5cf6"];
+  const CL_COLORS = ["#3b82f6", "#16a34a", "#db4b93"];
   const CL_DAYS = [["Sat", 6], ["Sun", 0], ["Mon", 1], ["Tue", 2], ["Wed", 3], ["Thu", 4], ["Fri", 5]];
+  let clMonth = null;
   let clSel = null, clEdit = null, clPicked = [], clColor = CL_COLORS[0];
   const clEsc = (s) => String(s || "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
   const clKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -749,18 +750,35 @@
   const clWeek = (d) => { const s = clPlus(d, -((d.getDay() + 1) % 7)); return CL_DAYS.map((_, i) => clPlus(s, i)); };
 
   function clChart() {
-    const all = state.classes || [];
-    const from = Math.floor(Math.min(600, ...all.map((c) => clMin(c.start))) / 60);
-    const to = Math.ceil(Math.max(1260, ...all.map((c) => clMin(c.end))) / 60);
-    const px = 34, height = (to - from) * px + 14;
-    const head = clWeek(new Date()).map((d, i) => `<div style="padding-bottom:6px;${clKey(d) === clKey(new Date()) ? "color:#5749e6" : ""}">${CL_DAYS[i][0]}<br>${d.getDate()}</div>`).join("");
-    const hours = Array.from({ length: to - from + 1 }, (_, i) => `<span class="cl-hr" style="top:${i * px}px">${(from + i) % 12 || 12}${(from + i) % 24 < 12 ? "a" : "p"}</span>`).join("");
-    const cols = clWeek(new Date()).map((d) => {
-      const list = clOn(d), lanes = [];
-      const placed = list.map((c) => { let l = lanes.findIndex((end) => end <= clMin(c.start)); if (l < 0) l = lanes.length; lanes[l] = clMin(c.end); return [c, l]; });
-      return `<div class="cl-col">${placed.map(([c, l]) => `<button type="button" class="cl-block" data-edit="${c.id}" style="background:${c.color};top:${(clMin(c.start) / 60 - from) * px}px;height:${Math.max(20, ((clMin(c.end) - clMin(c.start)) / 60) * px - 2)}px;left:${(l * 100) / lanes.length}%;width:${100 / lanes.length - 2}%">${clEsc(c.name)}<br>${clEsc(c.sub)}</button>`).join("")}</div>`;
+    return clWeek(new Date()).map((d, i) => {
+      const list = clOn(d);
+      return `<div class="rt-row ${clKey(d) === clKey(new Date()) ? "today" : ""}"><div class="rt-day">${CL_DAYS[i][0]}<b>${d.getDate()}</b></div><div class="rt-list">${list.length ? list.map((c) => `<button type="button" class="rt-item" data-edit="${c.id}" style="border-color:${c.color};background:${c.color}1c"><span><b style="color:${c.color}">${clEsc(c.name)}</b><small>${clTime(c.start)} – ${clTime(c.end)}</small></span><em>${clEsc(c.sub)}</em></button>`).join("") : `<div class="rt-free">No class</div>`}</div></div>`;
     }).join("");
-    return `<div class="cl-grid"><div></div>${head}<div style="position:relative;height:${height}px">${hours}</div>${cols}</div>`;
+  }
+
+  function clCalendars() {
+    const now = new Date(), m = clMonth ?? (now.getFullYear() === 2027 ? now.getMonth() : 0);
+    const names = [...new Set((state.classes || []).map((c) => c.name))];
+    if (!names.length) return "";
+    const title = new Date(2027, m, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+    const log = state.classLog || {};
+    return `<div class="cal-nav"><button type="button" class="btn btn-sm" data-mon="${Math.max(0, m - 1)}">‹</button><b>${title}</b><button type="button" class="btn btn-sm" data-mon="${Math.min(11, m + 1)}">›</button></div>` + names.map((name) => {
+      const mine = state.classes.filter((c) => c.name === name), color = mine[0].color;
+      const month = { a: 0, m: 0, h: 0 }, year = { a: 0, m: 0, h: 0 };
+      let cells = "<span></span>".repeat((new Date(2027, m, 1).getDay() + 1) % 7);
+      for (let d = new Date(2027, 0, 1); d.getFullYear() === 2027; d = clPlus(d, 1)) {
+        const on = mine.filter((c) => c.days.includes(d.getDay()));
+        const marks = on.map((c) => log[`${clKey(d)}|${c.id}`]).filter(Boolean);
+        marks.forEach((k) => { year[k]++; if (d.getMonth() === m) month[k]++; });
+        if (d.getMonth() !== m) continue;
+        const k = ["m", "a", "h"].find((x) => marks.includes(x));
+        cells += `<span class="${k ? `k-${k}` : on.length ? "k-on" : ""} ${clKey(d) === clKey(now) ? "k-today" : ""}" style="--c:${color}">${d.getDate()}</span>`;
+      }
+      return `<section class="card"><div class="card-header"><h3 class="card-title" style="color:${color}">${clEsc(name)}</h3><span class="card-sub">${title}</span></div>
+        <div class="cal-count"><span class="k-a"><b>${month.a}</b>Attended</span><span class="k-m"><b>${month.m}</b>Missed</span><span class="k-h"><b>${month.h}</b>Holiday</span></div>
+        <div class="cal">${CL_DAYS.map((x) => `<i>${x[0]}</i>`).join("")}${cells}</div>
+        <div class="card-sub">2027 total: ${year.a} attended · ${year.m} missed · ${year.h} holiday</div></section>`;
+    }).join("");
   }
 
   function renderClasses() {
@@ -770,7 +788,7 @@
     const now = new Date(), sel = clSel || now, mins = now.getHours() * 60 + now.getMinutes();
     let next = null;
     for (let i = 0; i < 8 && !next; i++) {
-      const c = clOn(clPlus(now, i)).find((x) => i > 0 || clMin(x.end) > mins);
+      const c = clOn(clPlus(now, i)).find((x) => (i > 0 || clMin(x.end) > mins) && (state.classLog || {})[`${clKey(clPlus(now, i))}|${x.id}`] !== "h");
       if (c) next = [c, i === 0 ? "Today" : i === 1 ? "Tomorrow" : clPlus(now, i).toLocaleDateString("en-GB", { weekday: "long" })];
     }
     const list = clOn(sel);
@@ -779,7 +797,7 @@
       <div style="display:flex;justify-content:space-between"><button type="button" class="btn btn-sm" data-move="-7">‹</button><button type="button" class="btn btn-sm" data-move="0">Today</button><button type="button" class="btn btn-sm" data-move="7">›</button></div>
       <div class="cl-week">${clWeek(sel).map((d, i) => `<button type="button" data-day="${clKey(d)}" class="${clKey(d) === clKey(sel) ? "on" : ""}">${CL_DAYS[i][0]}<b>${d.getDate()}</b><i>${clOn(d).length ? "•" : ""}</i></button>`).join("")}</div>
       ${list.length ? list.map((c) => { const mark = (state.classLog || {})[`${clKey(sel)}|${c.id}`];
-        return `<div class="cl-card" style="border-color:${c.color};background:${c.color}1f"><div style="display:flex;justify-content:space-between"><b>${clEsc(c.name)}</b><button type="button" class="btn btn-sm" data-edit="${c.id}">Edit</button></div><div class="card-sub">${clEsc(c.sub)}</div><div style="margin:6px 0">${clTime(c.start)} – ${clTime(c.end)} · ${clMin(c.end) - clMin(c.start)} min</div><div class="grid-2"><button type="button" class="btn-success-pill ${mark === "a" ? "selected" : ""}" data-mark="a" data-id="${c.id}">✓ Attended</button><button type="button" class="btn-failed-pill ${mark === "m" ? "selected" : ""}" data-mark="m" data-id="${c.id}">✕ Missed</button></div></div>`; }).join("") : `<p class="card-sub">No classes on this day.</p>`}`;
+        return `<div class="cl-card" style="border-color:${c.color};background:${c.color}1f"><div style="display:flex;justify-content:space-between"><b>${clEsc(c.name)}</b><button type="button" class="btn btn-sm" data-edit="${c.id}">Edit</button></div><div class="card-sub">${clEsc(c.sub)}</div><div style="margin:6px 0">${clTime(c.start)} – ${clTime(c.end)} · ${clMin(c.end) - clMin(c.start)} min</div><div class="mark-row"><button type="button" class="btn-success-pill ${mark === "a" ? "selected" : ""}" data-mark="a" data-id="${c.id}">✓ Attended</button><button type="button" class="btn-failed-pill ${mark === "m" ? "selected" : ""}" data-mark="m" data-id="${c.id}">✕ Missed</button><button type="button" class="btn-holiday ${mark === "h" ? "selected" : ""}" data-mark="h" data-id="${c.id}">★ Holiday</button></div></div>`; }).join("") : `<p class="card-sub">No classes on this day.</p>`}${clCalendars()}`;
   }
 
   function clPickers() {
@@ -803,7 +821,7 @@
     const close = () => document.getElementById("classModal").classList.remove("open");
     const done = () => { saveState(); close(); renderClasses(); };
     document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-add],[data-edit],[data-move],[data-day],[data-mark],[data-wd],[data-color]");
+      const b = e.target.closest("[data-add],[data-edit],[data-move],[data-day],[data-mark],[data-wd],[data-color],[data-mon]");
       if (!b) return;
       const d = b.dataset;
       if ("add" in d) return clOpen();
@@ -811,6 +829,7 @@
       if (d.wd) { const v = Number(d.wd); clPicked = clPicked.includes(v) ? clPicked.filter((x) => x !== v) : [...clPicked, v]; return clPickers(); }
       if (d.color) { clColor = d.color; return clPickers(); }
       if (d.move) clSel = d.move === "0" ? null : clPlus(clSel || new Date(), Number(d.move));
+      if (d.mon) clMonth = Number(d.mon);
       if (d.day) clSel = new Date(`${d.day}T00:00`);
       if (d.mark) {
         const k = `${clKey(clSel || new Date())}|${d.id}`;
@@ -835,6 +854,22 @@
     });
   }
 
+  function bindProfileCard() {
+    const card = document.getElementById("pfCard"), loc = document.getElementById("pfLoc");
+    document.getElementById("pfBtn").addEventListener("click", () => {
+      const p = state.userProfile || {};
+      document.getElementById("pfName").textContent = p.name || "Eirene User";
+      const img = document.getElementById("pfImg");
+      img.src = p.avatar || "icon-192.png";
+      document.getElementById("pfHijri").textContent = new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+      loc.value = state.location || "";
+      card.classList.add("open");
+    });
+    loc.addEventListener("input", () => { state.location = loc.value; saveState(); });
+    card.addEventListener("click", (e) => { if (e.target === card || e.target.id === "pfClose") card.classList.remove("open"); });
+    document.getElementById("pfSettings").addEventListener("click", () => { card.classList.remove("open"); switchView("profile"); });
+  }
+
   async function init() {
     const saved = await loadState();
     if (saved) {
@@ -846,6 +881,7 @@
     populateFoodSelect();
     bindEvents();
     bindClasses();
+    bindProfileCard();
     updateSleepPreview();
     startQuoteRotation();
     renderAll();
