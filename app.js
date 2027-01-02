@@ -121,7 +121,7 @@
 
   async function saveState() {
     try {
-      localStorage.setItem("chlng_state_backup", JSON.stringify(state));
+      try { localStorage.setItem("chlng_state_backup", JSON.stringify(state)); } catch {}
       const db = await openDB();
       await new Promise((resolve) => {
         const tx = db.transaction(STORE_STATE, "readwrite");
@@ -337,6 +337,7 @@
 
   function switchView(view) {
     currentView = view;
+    document.body.dataset.v = view;
     renderHealth();
     if (view === "sleep") loadSleep();
     renderClasses();
@@ -444,11 +445,15 @@
 
     // Home Hero & Overview
     document.getElementById("homeChallengeName").textContent = state.challenge.name || "My challenge";
-    document.getElementById("homeStreakBig").textContent = `${streak} days`;
-    document.getElementById("homeStreakMeta").textContent = `streak · best ${best} · consistency ${consistency}%`;
+    const ch = state.challenge;
+    const passed = ch.active ? Math.round((new Date(t + "T00:00:00") - new Date((ch.startDate || t) + "T00:00:00")) / 86400000) : 0;
+    const left = Math.max(0, ch.goalDays - Math.max(0, passed));
+    document.getElementById("homeStreakBig").textContent = !ch.active ? "Not started" : passed < 0 ? "Starts soon" : left ? `${left} days left` : "Completed!";
+    document.getElementById("homeStreakMeta").textContent = !ch.active ? "Save a challenge in Settings" : `Day ${Math.min(ch.goalDays, Math.max(0, passed) + 1)} of ${ch.goalDays} · consistency ${consistency}%`;
+    document.getElementById("homeReset").hidden = !ch.active;
     document.getElementById("heroBmiChip").textContent = body.bmi ? `BMI ${body.bmi} (${body.cat})` : "BMI —";
     document.getElementById("heroTargetCalChip").textContent = `Target ${targetCal} calories`;
-    document.getElementById("heroWaterChip").textContent = `💧 ${waterToday} glasses`;
+    document.getElementById("heroWaterChip").innerHTML = `${ic("drop")} ${waterToday} glasses`;
 
     let done = 0;
     if (state.days[t]?.status === "success") done++;
@@ -477,8 +482,15 @@
     if (!picker.value) picker.value = t;
     const selDate = picker.value;
     document.getElementById("daysChallengeName").textContent = state.challenge.name || "My challenge";
-    document.getElementById("daysElapsedBig").textContent = `${elapsed} days`;
-    document.getElementById("daysStatsMeta").textContent = `elapsed · confirmed ${totalSuccess} · longest ${best} · total ${totalSuccess}`;
+    if (!state.counterStart) { state.counterStart = state.challenge.startDate || Object.keys(state.days).sort()[0] || t; saveState(); }
+    const counted = Math.max(1, Math.round((new Date(t + "T00:00:00") - new Date(state.counterStart + "T00:00:00")) / 86400000) + 1);
+    document.getElementById("daysElapsedBig").textContent = `${counted} ${counted === 1 ? "day" : "days"}`;
+    document.getElementById("daysStatsMeta").textContent = `counting · success ${totalSuccess} · longest streak ${best}`;
+    document.getElementById("daysChallengeName").textContent = "Day Counter";
+    const cells = Array.from({ length: 35 }, (_, i) => clKey(clPlus(new Date(), i - 34)));
+    const ok = cells.filter((d) => state.days[d]?.status === "success").length, bad = cells.filter((d) => state.days[d]?.status === "failed").length;
+    const rate = ok + bad ? Math.round((ok * 100) / (ok + bad)) : 0;
+    document.getElementById("daysStats").innerHTML = `<div class="heat">${cells.map((d) => `<i class="${state.days[d]?.status || ""}" title="${d}"></i>`).join("")}</div><div class="rate"><b style="width:${rate}%"></b></div><div class="card-sub">${rate}% success · ${ok} won · ${bad} failed · last 35 days</div>`;
     document.getElementById("howWasLabel").textContent = `How was ${selDate}?`;
 
     const selStatus = state.days[selDate]?.status;
@@ -498,7 +510,7 @@
     document.getElementById("daysWeekStrip").innerHTML = stripDays.map((d) => {
       const dt = new Date(d + "T00:00:00");
       const st = state.days[d]?.status;
-      const mark = st === "success" ? `<span class="mark-ok">✓</span>` : st === "failed" ? `<span class="mark-bad">✕</span>` : `·`;
+      const mark = st === "success" ? `<span class="mark-ok">${ic("ok")}</span>` : st === "failed" ? `<span class="mark-bad">${ic("no")}</span>` : `·`;
       return `
         <div class="day-pill ${d === selDate ? "active" : ""}" data-pick-day="${d}">
           <div class="day-pill-name">${dt.toLocaleDateString(undefined, { weekday: "short" })}</div>
@@ -522,7 +534,7 @@
       return `
         <div class="row-item">
           <div>
-            <div style="font-weight:700; font-size:13px;">${ok ? "🏆" : "🔒"} ${m.title}</div>
+            <div style="font-weight:700; font-size:13px;">${ic(ok ? "trophy" : "lock")} ${m.title}</div>
             <div class="card-sub">${m.desc}</div>
           </div>
           <span class="badge ${ok ? "badge-gold" : "badge-muted"}">${m.days}d</span>
@@ -693,7 +705,8 @@
       state.challenge = {
         name: document.getElementById("challengeNameInput").value.trim() || "My challenge",
         startDate: document.getElementById("challengeStartInput").value || todayStr(),
-        goalDays: Math.max(1, parseInt(document.getElementById("challengeGoalDaysInput").value, 10) || 30)
+        goalDays: Math.max(1, parseInt(document.getElementById("challengeGoalDaysInput").value, 10) || 30),
+        active: true
       };
       saveState(); renderAll(); showToast("Challenge saved");
     });
@@ -718,14 +731,18 @@
 
 
     let pendingAvatar = state.userProfile?.avatar || "";
+    pendingNewAvatar = (v) => { pendingAvatar = v; };
     document.getElementById("profileImageInput").addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        pendingAvatar = String(reader.result || "");
-        const prev = document.getElementById("profileAvatarPreview");
-        if (prev && pendingAvatar) prev.src = pendingAvatar;
+        const img = new Image();
+        img.onload = () => {
+          pendingAvatar = squarePhoto(img);
+          document.getElementById("profileAvatarPreview").src = pendingAvatar;
+        };
+        img.src = String(reader.result);
       };
       reader.readAsDataURL(file);
     });
@@ -800,13 +817,13 @@
       if (items.length && (i > 0 || items.some((c) => clMin(c.end) > mins))) day = { i, d, items };
     }
     const list = clOn(sel);
-    body.innerHTML = `<div class="card-header"><div><h3 class="card-title">Classes</h3><span class="card-sub">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span></div><button type="button" class="btn btn-primary" data-add>+ Add</button></div>
-      <div class="cl-next"><small>🔔 ${!day || day.i === 0 ? "TODAY'S REMINDER" : day.i === 1 ? "TOMORROW'S REMINDER" : day.d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + "'S REMINDER"}</small>${day ? day.items.map((c) => { const off = (state.classLog || {})[`${clKey(day.d)}|${c.id}`] === "h", over = day.i === 0 && clMin(c.end) <= mins, live = day.i === 0 && !off && !over && clMin(c.start) <= mins;
+    body.innerHTML = `<div class="card-header"><div><h3 class="card-title">Classes</h3><span class="card-sub">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span></div><span style="display:flex;gap:6px"><button type="button" class="btn" data-note>${ic("note")} Notebook</button><button type="button" class="btn btn-primary" data-add>+ Add</button></span></div>
+      <div class="cl-next"><small>${ic("bell")} ${!day || day.i === 0 ? "TODAY'S REMINDER" : day.i === 1 ? "TOMORROW'S REMINDER" : day.d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + "'S REMINDER"}</small>${day ? day.items.map((c) => { const off = (state.classLog || {})[`${clKey(day.d)}|${c.id}`] === "h", over = day.i === 0 && clMin(c.end) <= mins, live = day.i === 0 && !off && !over && clMin(c.start) <= mins;
         return `<div class="cl-item ${over ? "done" : ""}" style="border-color:${c.color}"><b>${clEsc(c.name)}${off ? '<em class="tag">Holiday</em>' : live ? '<em class="tag">Now</em>' : ""}</b><span>${clTime(c.start)} – ${clTime(c.end)}</span></div>`; }).join("") : `<div style="font-size:20px;font-weight:700">No classes added yet</div>`}</div>
       <div style="display:flex;justify-content:space-between"><button type="button" class="btn btn-sm" data-move="-7">‹</button><button type="button" class="btn btn-sm" data-move="0">Today</button><button type="button" class="btn btn-sm" data-move="7">›</button></div>
       <div class="cl-week">${clWeek(sel).map((d, i) => `<button type="button" data-day="${clKey(d)}" class="${clKey(d) === clKey(sel) ? "on" : ""}">${CL_DAYS[i][0]}<b>${d.getDate()}</b><i>${clOn(d).length ? "•" : ""}</i></button>`).join("")}</div>
       ${list.length ? list.map((c) => { const mark = (state.classLog || {})[`${clKey(sel)}|${c.id}`];
-        return `<div class="cl-card" style="border-color:${c.color};background:${c.color}1f"><div style="display:flex;justify-content:space-between"><b>${clEsc(c.name)}</b><button type="button" class="btn btn-sm" data-edit="${c.id}">Edit</button></div><div class="card-sub">${clEsc(c.sub)}</div><div style="margin:6px 0">${clTime(c.start)} – ${clTime(c.end)} · ${clMin(c.end) - clMin(c.start)} min</div><div class="mark-row"><button type="button" class="btn-success-pill ${mark === "a" ? "selected" : ""}" data-mark="a" data-id="${c.id}">✓ Attended</button><button type="button" class="btn-failed-pill ${mark === "m" ? "selected" : ""}" data-mark="m" data-id="${c.id}">✕ Missed</button><button type="button" class="btn-holiday ${mark === "h" ? "selected" : ""}" data-mark="h" data-id="${c.id}">★ Holiday</button></div></div>`; }).join("") : `<p class="card-sub">No classes on this day.</p>`}${clCalendars()}`;
+        return `<div class="cl-card" style="border-color:${c.color};background:${c.color}1f"><div style="display:flex;justify-content:space-between"><b>${clEsc(c.name)}</b><button type="button" class="btn btn-sm" data-edit="${c.id}">Edit</button></div><div class="card-sub">${clEsc(c.sub)}</div><div style="margin:6px 0">${clTime(c.start)} – ${clTime(c.end)} · ${clMin(c.end) - clMin(c.start)} min</div><div class="mark-row"><button type="button" class="btn-success-pill ${mark === "a" ? "selected" : ""}" data-mark="a" data-id="${c.id}">${ic("ok")} Attended</button><button type="button" class="btn-failed-pill ${mark === "m" ? "selected" : ""}" data-mark="m" data-id="${c.id}">${ic("no")} Missed</button><button type="button" class="btn-holiday ${mark === "h" ? "selected" : ""}" data-mark="h" data-id="${c.id}">${ic("star")} Holiday</button></div></div>`; }).join("") : `<p class="card-sub">No classes on this day.</p>`}${clCalendars()}`;
   }
 
   function clDayMenu(date, name) {
@@ -889,22 +906,22 @@
     const box = document.getElementById("healthBody");
     if (!box) return;
     const kg = parseFloat(state.profile.weightKg) || 65;
-    const days = Array.from({ length: 21 }, (_, i) => state.steps?.[clKey(clPlus(new Date(), i - 20))] || 0);
-    const chart = (title, values, color, unit) => {
-      const avg = (a) => { const v = a.filter(Boolean); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : 0; };
-      const old = avg(values.slice(0, 14)), recent = avg(values.slice(14)), max = Math.max(1, ...values);
-      const group = (list, cls, mean) => `<div class="hs-group ${cls}">${list.map((v) => `<i style="height:${Math.max(4, (v / max) * 100)}%"></i>`).join("")}<u style="bottom:${(mean / max) * 100}%"></u></div>`;
-      const note = !recent ? "Add steps to see your trend." : !old ? `This week you average ${recent} ${unit} a day.` : `Your daily average is ${recent >= old ? "up" : "down"} ${Math.abs(recent - old)} ${unit}.`;
-      return `<div class="hs" style="--c:${color}"><b>${title}</b><div class="card-sub">${note}</div><div class="hs-top"><span>${old}</span><span>${recent}</span></div><div class="hs-bars">${group(values.slice(0, 14), "old", old)}${group(values.slice(14), "new", recent)}</div><div class="hs-top card-sub"><span>Previous 14 days</span><span>Last 7 days</span></div></div>`;
+    const today = clKey(new Date()), picked = document.getElementById("stepDate").value;
+    const end = picked && picked < clKey(clPlus(new Date(), -6)) ? new Date(`${picked}T00:00`) : new Date();
+    const dates = Array.from({ length: 7 }, (_, i) => clPlus(end, i - 6));
+    const steps = dates.map((d) => state.steps?.[clKey(d)] || 0);
+    const card = (icon, title, values, color, unit) => {
+      const max = Math.max(1, ...values), now = state.steps?.[today] || 0;
+      const total = unit === "kcal" ? Math.round(now * kg * 0.00057) : now;
+      return `<div class="hs" style="--c:${color}">${ic(icon)}<small>${title}</small><strong>${total}</strong><small>${unit} today</small><div class="hs-bars">${values.map((v, i) => `<div><em>${v >= 1000 ? (v / 1000).toFixed(1) + "k" : v || ""}</em><i style="height:${v ? Math.max(8, (v / max) * 60) : 3}px"></i><span>${"SMTWTFS"[dates[i].getDay()]}</span></div>`).join("")}</div></div>`;
     };
-    const today = days[20];
-    box.innerHTML = `<div class="card-sub">Today: <b>${today}</b> steps · <b>${Math.round(today * kg * 0.00057)}</b> kcal burned</div>${chart("🔥 Daily calorie burn", days.map((s) => Math.round(s * kg * 0.00057)), "#ee6c2f", "kcal")}${chart("👟 Steps", days, "#65b82e", "steps")}`;
+    box.innerHTML = `<div class="hs-two">${card("steps", "Steps", steps, "#4ade80", "steps")}${card("days", "Burned", steps.map((s) => Math.round(s * kg * 0.00057)), "#fb923c", "kcal")}</div>`;
   }
 
   function bindHealth() {
     const date = document.getElementById("stepDate"), input = document.getElementById("stepInput");
     date.value = clKey(new Date());
-    date.addEventListener("change", () => { input.value = state.steps?.[date.value] ?? ""; });
+    date.addEventListener("change", () => { input.value = state.steps?.[date.value] ?? ""; renderHealth(); });
     document.getElementById("stepSave").addEventListener("click", () => {
       const n = Math.round(Number(input.value));
       if (!date.value || input.value === "" || !(n >= 0 && n <= 100000)) return showToast("Enter a step count");
@@ -913,6 +930,15 @@
       renderHealth();
       showToast("Steps saved");
     });
+  }
+
+  let pendingNewAvatar = null;
+  const ic = (n) => `<svg class="ic"><use href="#i-${n}"/></svg>`;
+  function squarePhoto(img) {
+    const cv = document.createElement("canvas"), side = Math.min(img.width, img.height);
+    cv.width = cv.height = 320;
+    cv.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
+    return cv.toDataURL("image/jpeg", 0.85);
   }
 
   function loadSleep() {
@@ -936,7 +962,7 @@
     const night = now < rise || now >= set;
     const kind = (code, t) => code >= 95 ? "storm" : (code >= 71 && code <= 77) || code === 85 || code === 86 ? "freeze" : code >= 51 ? "rain" : t < 20 ? "freeze" : code >= 45 ? "fog" : code >= 2 ? "cloudy" : "clear";
     const names = { clear: night ? "Clear night" : "Sunny", cloudy: "Cloudy", fog: "Foggy", rain: "Rain", storm: "Thunderstorm", freeze: "Freezing" };
-    const icons = { clear: night ? "🌙" : "☀️", cloudy: "☁️", fog: "🌫️", rain: "🌧️", storm: "⛈️", freeze: "❄️" };
+    const icons = { clear: ic(night ? "moon" : "sun"), cloudy: ic("cloud"), fog: ic("fog"), rain: ic("rain"), storm: ic("storm"), freeze: ic("snow") };
     const k = i >= 0 ? kind(w.hourly.weather_code[i], w.hourly.temperature_2m[i]) : "clear";
     const box = document.querySelector(".pf-box");
     box.classList.toggle("night", night);
@@ -950,7 +976,7 @@
     document.getElementById("pfHours").innerHTML = i < 0 ? "" : w.hourly.time.slice(i + 1, i + 7).map((t, n) => {
       const at = new Date(t), c = kind(w.hourly.weather_code[i + 1 + n], w.hourly.temperature_2m[i + 1 + n]);
       const dark = at.getHours() >= set.getHours() + 1 || at.getHours() < rise.getHours();
-      return `<span>${at.getHours() % 12 || 12}${at.getHours() < 12 ? "am" : "pm"}<b>${c === "clear" && dark ? "🌙" : c === "clear" ? "☀️" : icons[c]}</b>${Math.round(w.hourly.temperature_2m[i + 1 + n])}°</span>`;
+      return `<span>${at.getHours() % 12 || 12}${at.getHours() < 12 ? "am" : "pm"}<b>${c === "clear" ? ic(dark ? "moon" : "sun") : icons[c]}</b>${Math.round(w.hourly.temperature_2m[i + 1 + n])}°</span>`;
     }).join("");
     const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(now >= set ? clPlus(now, 1) : now);
     const part = (t) => parseInt(parts.find((x) => x.type === t || (t === "year" && x.type === "relatedYear")).value, 10);
@@ -991,10 +1017,8 @@
       if (!file) return;
       const img = new Image();
       img.onload = () => {
-        const cv = document.createElement("canvas"), side = Math.min(img.width, img.height);
-        cv.width = cv.height = 320;
-        cv.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
-        state.userProfile = { ...state.userProfile, avatar: cv.toDataURL("image/jpeg", 0.85) };
+        state.userProfile = { ...state.userProfile, avatar: squarePhoto(img) };
+        pendingNewAvatar?.(state.userProfile.avatar);
         document.getElementById("pfImg").src = state.userProfile.avatar;
         URL.revokeObjectURL(img.src);
         saveState();
@@ -1027,6 +1051,91 @@
     setInterval(() => { if (card.classList.contains("open")) wxRefresh(); }, 60000);
   }
 
+  function bindExtras() {
+    document.getElementById("homeReset").addEventListener("click", () => {
+      if (!confirm("Restart the countdown from today?")) return;
+      state.challenge.startDate = todayStr();
+      saveState(); renderAll();
+    });
+    document.getElementById("daysReset").addEventListener("click", () => {
+      if (!confirm("Restart the day counter from today?")) return;
+      state.counterStart = todayStr();
+      saveState(); renderAll();
+    });
+    document.addEventListener("click", (e) => { if (e.target.closest("[data-note]")) openNotes(); });
+    document.getElementById("nbClose").addEventListener("click", () => document.getElementById("nb").classList.remove("open"));
+    document.getElementById("nbTabs").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { nbName = b.dataset.n; renderNotes(); } });
+    const add = async (item) => {
+      try { await window.eireneNotes.put({ id: `n${Date.now()}${Math.random().toString(36).slice(2, 7)}`, name: nbName, at: Date.now(), ...item }); }
+      catch { showToast("Could not save. Phone storage may be full."); }
+      renderNotes();
+    };
+    document.getElementById("nbFile").addEventListener("change", async (e) => {
+      for (const f of [...e.target.files]) {
+        if (f.size > 30 * 1048576) { showToast("Choose a file under 30 MB"); continue; }
+        await add({ blob: f, mime: f.type });
+      }
+      e.target.value = "";
+    });
+    document.getElementById("nbSave").addEventListener("click", async () => {
+      const box = document.getElementById("nbText");
+      if (!box.value.trim()) return;
+      await add({ text: box.value.trim() });
+      box.value = "";
+    });
+  }
+
+  // Notebook: one per class, opens on the current or next class
+  let nbName = "", nbUrls = [];
+  function openNotes() {
+    const now = new Date(), mins = now.getHours() * 60 + now.getMinutes();
+    let hit = null;
+    for (let i = 0; i < 8 && !hit; i++) hit = clOn(clPlus(now, i)).find((c) => i > 0 || clMin(c.end) > mins);
+    nbName = hit ? hit.name : "General";
+    document.getElementById("nb").classList.add("open");
+    renderNotes();
+  }
+
+  async function renderNotes() {
+    const names = [...new Set([...(state.classes || []).map((c) => c.name), "General"])];
+    document.getElementById("nbTabs").innerHTML = names.map((n) => `<button type="button" data-n="${clEsc(n)}" class="${n === nbName ? "on" : ""}">${clEsc(n)}</button>`).join("");
+    document.getElementById("nbTitle").textContent = `${nbName}’s notebook`;
+    const items = (await window.eireneNotes.all()).filter((x) => x.name === nbName).sort((a, b) => b.at - a.at);
+    nbUrls.forEach((u) => URL.revokeObjectURL(u));
+    nbUrls = [];
+    const grid = document.getElementById("nbGrid"), list = document.getElementById("nbList");
+    grid.querySelectorAll(".tile").forEach((n) => n.remove());
+    list.innerHTML = "";
+    items.forEach((x) => {
+      const el = document.createElement("div");
+      const del = document.createElement("button");
+      del.type = "button"; del.className = "del"; del.textContent = "×"; del.setAttribute("aria-label", "Delete");
+      del.onclick = async () => { if (confirm("Delete this item?")) { await window.eireneNotes.del(x.id); renderNotes(); } };
+      if (x.blob) {
+        const url = URL.createObjectURL(x.blob);
+        nbUrls.push(url);
+        const video = x.mime.startsWith("video");
+        const media = document.createElement(video ? "video" : "img");
+        media.src = url;
+        media.onclick = () => {
+          const v = document.getElementById("nbView"), big = document.createElement(video ? "video" : "img");
+          big.src = url; big.controls = true;
+          v.replaceChildren(big);
+          v.classList.add("open");
+          v.onclick = (e) => { if (e.target === v) { v.classList.remove("open"); v.replaceChildren(); } };
+        };
+        el.className = "tile";
+        el.append(media, del);
+        grid.append(el);
+      } else {
+        el.className = "note";
+        el.innerHTML = clEsc(x.text).replace(/https?:\/\/\S+/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+        el.append(del);
+        list.append(el);
+      }
+    });
+  }
+
   async function init() {
     const saved = await loadState();
     if (saved) {
@@ -1040,6 +1149,7 @@
     bindClasses();
     bindProfileCard();
     bindHealth();
+    bindExtras();
     document.getElementById("sleepDateInput").addEventListener("change", loadSleep);
     document.getElementById("saveSleepBtn")?.addEventListener("click", () => setTimeout(updateSleepPreview));
     updateSleepPreview();
@@ -1054,37 +1164,68 @@
   init();
 })();
 
-// JSON backup and restore (uses the same database as the app)
+// Notebook storage and full backup (no accounts or API keys)
 (() => {
   "use strict";
-  const withStore = (mode, fn) => new Promise((resolve, reject) => {
-    const req = indexedDB.open("chlng", 3);
-    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains("state")) req.result.createObjectStore("state"); };
+  const open = (name, version, store, options) => new Promise((resolve, reject) => {
+    const req = indexedDB.open(name, version);
+    req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(store)) req.result.createObjectStore(store, options); };
     req.onerror = () => reject(req.error);
-    req.onsuccess = () => {
-      const tx = req.result.transaction("state", mode);
-      const r = fn(tx.objectStore("state"));
-      tx.oncomplete = () => { req.result.close(); resolve(r.result); };
-      tx.onerror = () => reject(tx.error);
-    };
+    req.onsuccess = () => resolve(req.result);
   });
-  document.getElementById("exportDataBtn")?.addEventListener("click", async () => {
-    const data = await withStore("readonly", (s) => s.get("main"));
+  const run = async (db, store, mode, fn) => new Promise((resolve, reject) => {
+    const tx = db.transaction(store, mode), r = fn(tx.objectStore(store));
+    tx.oncomplete = () => { db.close(); resolve(r?.result); };
+    tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+  });
+  const notes = async (mode, fn) => run(await open("eirene_notes", 1, "items", { keyPath: "id" }), "items", mode, fn);
+  const main = async (mode, fn) => run(await open("chlng", 3, "state"), "state", mode, fn);
+  window.eireneNotes = { all: () => notes("readonly", (s) => s.getAll()), put: (x) => notes("readwrite", (s) => s.put(x)), del: (id) => notes("readwrite", (s) => s.delete(id)) };
+
+  const toData = (blob) => new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = () => reject(r.error); r.readAsDataURL(blob); });
+  async function build() {
+    const state = await main("readonly", (s) => s.get("main"));
+    const list = await window.eireneNotes.all();
+    for (const x of list) if (x.blob) { x.data = await toData(x.blob); delete x.blob; }
+    const name = `eirene-backup-${new Date().toLocaleDateString("en-CA")}.txt`;
+    return new File([JSON.stringify({ eirene: 2, state: state || {}, notes: list })], name, { type: "text/plain" });
+  }
+  function download(file) {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(data || {})], { type: "application/json" }));
-    a.download = "eirene-i-backup.json";
+    a.href = URL.createObjectURL(file);
+    a.download = file.name;
     a.click();
+  }
+  document.getElementById("exportDataBtn")?.addEventListener("click", async () => download(await build()));
+  let ready = null;
+  document.getElementById("driveBtn")?.addEventListener("click", async () => {
+    try {
+      const file = ready || (await build());
+      ready = file;
+      if (!navigator.canShare?.({ files: [file] })) { download(file); alert("Sharing is not supported here. The file is in Downloads; upload it in the Drive app."); return; }
+      await navigator.share({ files: [file] });
+      ready = null;
+    } catch (e) {
+      if (e.name === "NotAllowedError") alert("Backup is ready. Tap Save to Google Drive once more.");
+      else { ready = null; if (e.name !== "AbortError") alert("Could not share. Use Save to phone instead."); }
+    }
   });
   document.getElementById("importDataInput")?.addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const data = JSON.parse(await file.text());
-      if (!data || typeof data !== "object" || !Object.keys(data).length) throw 0;
+      const json = JSON.parse(await file.text());
+      const state = json.eirene ? json.state : json;
+      if (!state || typeof state !== "object" || !(state.days || state.profile || state.classes)) throw new Error("bad");
       if (!confirm("Replace current records with this backup?")) return;
-      await withStore("readwrite", (s) => s.put(data, "main"));
-      localStorage.setItem("chlng_state_backup", JSON.stringify(data));
+      const list = json.notes || [];
+      for (const x of list) if (x.data) { x.blob = await (await fetch(x.data)).blob(); delete x.data; }
+      await main("readwrite", (s) => s.put(state, "main"));
+      if (json.eirene) await notes("readwrite", (s) => { s.clear(); list.forEach((x) => s.put(x)); });
+      try { localStorage.setItem("chlng_state_backup", JSON.stringify(state)); } catch { localStorage.removeItem("chlng_state_backup"); }
       location.reload();
-    } catch { alert("Invalid backup JSON file."); }
+    } catch { alert("This is not a valid Eirene backup file."); }
+    e.target.value = "";
   });
+  navigator.storage?.persist?.();
 })();

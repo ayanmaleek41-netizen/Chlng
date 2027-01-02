@@ -827,9 +827,40 @@
     #pfHours:empty{display:none}#pfHours b{display:block;font-size:17px}
     .pf-box>small,.pf-box>h2{display:block;margin-left:24px;margin-right:24px;background:rgba(255,255,255,.6)}
     .pf-box>small{border-radius:16px 16px 0 0;padding-top:6px}.pf-box>h2{margin-top:0;margin-bottom:6px;border-radius:0 0 16px 16px;padding-bottom:6px}
+
+    svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex-shrink:0}
+    .ni svg.ic{width:19px;height:19px}
+    body:not([data-v=home]) #setBtn,body:not([data-v=home]) #pfBtn{display:none}
+    #setBtn svg.ic,#pfBtn svg.ic{width:20px;height:20px}
+    #dayPicker{display:none}
+    .bottom-nav{gap:10px;padding-left:18px;padding-right:18px}
+    .bottom-nav .nav-btn{aspect-ratio:auto;height:50px;min-height:0;border-radius:18px;font-size:9px;gap:2px}
+    .reset{margin-top:8px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.2);color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;font-size:12px}
+    .reset[hidden]{display:none}
+    .heat{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.heat i{aspect-ratio:1;border-radius:34%;background:#e9e7f5}
+    .heat i.success{background:linear-gradient(145deg,#34d399,#0d9488)}.heat i.failed{background:linear-gradient(145deg,#fb7185,#e11d48)}
+    .rate{height:10px;border-radius:9px;background:#e9e7f5;margin:12px 0 6px;overflow:hidden}.rate b{display:block;height:100%;background:linear-gradient(90deg,#34d399,#6366f1)}
+    .hs-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .hs-two .hs{margin:0;padding:12px 8px;background:linear-gradient(160deg,#23232b,#101014);min-width:0}
+    .hs>svg.ic{color:var(--c);margin-right:5px}.hs small{font-size:11px;color:#b8b8c0}.hs strong{display:block;font-size:28px;color:var(--c)}
+    .hs-two .hs-bars{display:flex;gap:2px;height:94px;align-items:flex-end;margin-top:6px}
+    .hs-bars>div{flex:1;display:flex;flex-direction:column;align-items:center;font-size:8px;min-width:0}.hs-bars em{font-style:normal}
+    .hs-bars i{width:8px;border-radius:6px;background:var(--c);margin:2px 0}
+    #nb,#nbView{position:fixed;inset:0;z-index:92;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(15,23,42,.5);backdrop-filter:blur(6px)}
+    #nb.open,#nbView.open{display:flex}#nbView{z-index:93;background:rgba(0,0,0,.92)}#nbView>*{max-width:100%;max-height:90vh}
+    .nb-box{width:100%;max-width:400px;max-height:88vh;overflow:auto;border-radius:28px;padding:16px;background:linear-gradient(160deg,#fffaf0,#f1edff);color:#1f1b2e;display:flex;flex-direction:column;gap:10px}
+    .nb-box>*{flex-shrink:0}.nb-head{display:flex;justify-content:space-between;align-items:center;font-size:20px}
+    .nb-head button{border:0;border-radius:50%;width:32px;height:32px;background:#fff}
+    .nb-tabs{display:flex;gap:6px;overflow-x:auto}.nb-tabs button{border:0;border-radius:99px;padding:7px 14px;background:#fff;font-weight:700}.nb-tabs button.on{background:#4c3fc4;color:#fff}
+    .nb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .nb-grid>*{position:relative;aspect-ratio:1;border-radius:16px;overflow:hidden}
+    .nb-grid .add{display:grid;place-items:center;font-size:32px;border:2px dashed #8b80d6;color:#4c3fc4}
+    .tile img,.tile video{width:100%;height:100%;object-fit:cover;display:block}
+    .del{position:absolute;top:3px;right:3px;width:22px;height:22px;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;line-height:1}
+    .note{position:relative;background:#fff;border-radius:16px;padding:10px 34px 10px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
   </style>
 </head>
-<body>
+<body data-v="home"><svg style="display:none"><symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-days" viewBox="0 0 24 24"><path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 2-2 2-5 1-9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-sleep" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-classes" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5M22 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-food" viewBox="0 0 24 24"><path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-3 11h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-profile" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-8 15-8 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-no" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l3 6 6 1-4 4 1 7-6-4-6 4 1-7-4-4 6-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 4 4M17 6h3c0 3-1 4-4 4M12 14v4M8 20h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-steps" viewBox="0 0 24 24"><path d="M7 3c3 0 3 8 0 8S4 3 7 3zM7 14v2M17 8c3 0 3 8 0 8s-3-8 0-8zM17 19v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-cam" viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10zM18 3v4M16 5h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M5 19l1-1M18 6l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-fog" viewBox="0 0 24 24"><path d="M4 8h16M3 12h18M5 16h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7zM8 17l-1 3M13 17l-1 3M18 17l-1 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-storm" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 0-8 6 6 0 0 1 11 1 3.5 3.5 0 0 1 0 7M13 12l-3 5h4l-3 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3v18M4 7l16 10M20 7 4 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6zM9 8h6M9 12h6M4 7h3M4 12h3M4 17h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
   <div id="splashOverlay" class="splash-overlay" aria-hidden="true">
     <img src="splash-art.jpg" alt="" class="splash-art" />
     <div class="splash-shade"></div>
@@ -847,7 +878,7 @@
           </div>
         </div>
       </div>
-      <button type="button" id="setBtn">⚙️<small>Settings</small></button><button type="button" id="pfBtn" aria-label="Profile">👤</button>
+      <button type="button" id="setBtn"><svg class="ic"><use href="#i-set"/></svg><small>Settings</small></button><button type="button" id="pfBtn" aria-label="Profile"><svg class="ic"><use href="#i-profile"/></svg></button>
     </header>
 
     <!-- HOME VIEW -->
@@ -857,7 +888,7 @@
           <div>
             <div class="hero-label" id="homeChallengeName">My challenge</div>
             <div class="hero-big" id="homeStreakBig">0 days</div>
-            <div class="hero-meta" id="homeStreakMeta">streak · best 0 · consistency 0%</div>
+            <div class="hero-meta" id="homeStreakMeta">streak · best 0 · consistency 0%</div><button type="button" id="homeReset" class="reset" hidden>↻ Reset</button>
           </div>
           <div class="hero-ring-wrap">
             <svg viewBox="0 0 80 80">
@@ -873,7 +904,7 @@
         <div class="hero-chips">
           <span class="chip" id="heroBmiChip">BMI —</span>
           <span class="chip" id="heroTargetCalChip">Target 2000 calories</span>
-          <span class="chip" id="heroWaterChip">💧 0 glasses</span>
+          <span class="chip" id="heroWaterChip"><svg class="ic"><use href="#i-drop"/></svg> 0 glasses</span>
 
       <button type="button" id="homeQuoteTicker" class="quote-ticker" title="Tap to read full quote">
         <span class="quote-dot"></span>
@@ -957,18 +988,20 @@
       <section class="hero-banner">
         <div class="hero-label" id="daysChallengeName">My challenge</div>
         <div class="hero-big" id="daysElapsedBig">0 days</div>
-        <div class="hero-meta" id="daysStatsMeta">elapsed · confirmed 0 · longest 0 · total 0</div>
+        <div class="hero-meta" id="daysStatsMeta">elapsed · confirmed 0 · longest 0 · total 0</div><button type="button" id="daysReset" class="reset">↻ Reset</button>
       </section>
 
       <section class="card">
         <div class="week-strip" id="daysWeekStrip"></div>
       </section>
 
+      <section class="card"><div class="card-header"><h3 class="card-title">Statistics</h3></div><div id="daysStats"></div></section>
+
       <section class="card">
         <div class="card-title" id="howWasLabel" style="margin-bottom:4px;">How was today?</div>
         <div class="status-row">
-          <button type="button" id="btnMarkSuccess" class="btn-success-pill">✓ Success</button>
-          <button type="button" id="btnMarkFailed" class="btn-failed-pill">✕ Failed</button>
+          <button type="button" id="btnMarkSuccess" class="btn-success-pill"><svg class="ic"><use href="#i-ok"/></svg> Success</button>
+          <button type="button" id="btnMarkFailed" class="btn-failed-pill"><svg class="ic"><use href="#i-no"/></svg> Failed</button>
         </div>
         <div class="field" style="margin-top:12px;">
           <label for="dayNoteInput">Day Note</label>
@@ -979,7 +1012,7 @@
 
       <section class="card">
         <div class="card-header">
-          <h3 class="card-title">🏆 Milestones</h3>
+          <h3 class="card-title"><svg class="ic"><use href="#i-trophy"/></svg> Milestones</h3>
           <span class="card-sub" id="milestoneCountLabel">0/6 unlocked</span>
         </div>
         <div class="list-stack" id="milestoneList"></div>
@@ -1198,10 +1231,12 @@
         <div class="card-sub" id="driveAccountInfo" style="margin-bottom:10px;">
           Your app data is saved automatically to IndexedDB and localStorage. Export JSON to back up or import to restore.
         </div>
+        <div class="card-sub" style="margin-bottom:8px">Storage &amp; Backup: one file holds classes, notebook, name, photo, location and challenge.</div>
+        <button type="button" id="driveBtn" class="btn btn-primary" style="width:100%;margin-bottom:8px">Save to Google Drive</button>
         <div class="grid-2" style="margin-bottom:8px;">
-          <button type="button" id="exportDataBtn" class="btn btn-primary">Export JSON Backup</button>
-          <label class="btn" for="importDataInput" style="margin:0;">Import JSON</label>
-          <input type="file" id="importDataInput" accept="application/json" style="display:none;" />
+          <button type="button" id="exportDataBtn" class="btn btn-primary">Save to phone</button>
+          <label class="btn" for="importDataInput" style="margin:0;">Restore from file</label>
+          <input type="file" id="importDataInput" accept=".txt,.json,text/plain,application/json" style="display:none;" />
         </div>
         <button type="button" id="resetDataBtn" class="btn btn-danger" style="width:100%;">Reset All</button>
       </section>
@@ -1210,7 +1245,10 @@
   </div>
 
   
-  <div id="dayPop"><div><b id="dayPopTitle"></b><button type="button" class="k-a" data-set="a">✓ Attended</button><button type="button" class="k-m" data-set="m">✕ Missed</button><button type="button" class="k-h" data-set="h">★ Holiday</button><button type="button" data-set="">Clear</button></div></div>
+  <div id="dayPop"><div><b id="dayPopTitle"></b><button type="button" class="k-a" data-set="a"><svg class="ic"><use href="#i-ok"/></svg> Attended</button><button type="button" class="k-m" data-set="m"><svg class="ic"><use href="#i-no"/></svg> Missed</button><button type="button" class="k-h" data-set="h"><svg class="ic"><use href="#i-star"/></svg> Holiday</button><button type="button" data-set="">Clear</button></div></div>
+  <div id="nb"><div class="nb-box"><div class="nb-head"><b id="nbTitle"></b><button type="button" id="nbClose">×</button></div><div id="nbTabs" class="nb-tabs"></div>
+    <div id="nbGrid" class="nb-grid"><label class="add">+<input type="file" id="nbFile" accept="image/*,video/*" multiple hidden></label></div>
+    <textarea id="nbText" class="input" rows="2" placeholder="Write a note or paste a link"></textarea><button type="button" id="nbSave" class="btn btn-primary">Save note</button><div id="nbList"></div></div></div><div id="nbView"></div>
   <div id="classModal" class="modal-backdrop" role="dialog" aria-modal="true"><div class="modal-card" style="max-height:85vh;overflow:auto">
     <h3 class="card-title" id="clTitle">Add class</h3>
     <div class="field"><label>Class name<input id="clName" class="input"></label></div>
@@ -1224,23 +1262,23 @@
   <div id="pfCard"><div class="pf-box"><div id="pfFx"></div>
     <div class="pf-sky"><div class="pf-temp" id="pfTemp"></div>
       <svg viewBox="0 0 300 70" preserveAspectRatio="none"><path fill="#1f5f73" d="M0 70V50h20V20l5-10 5 10v30h30q0-22 30-28V14h2v8q30 6 30 28h40V30l5-10 5 10v20h20q0-18 22-23v-7h2v7q22 5 22 23h30V16l5-10 5 10v34h22v20z"/></svg>
-      <button type="button" id="pfClose">✕</button></div>
-    <label class="pf-photo" title="Change photo"><img id="pfImg" alt="Profile photo"><i>📷</i><input type="file" id="pfFile" accept="image/*" hidden></label>
+      <button type="button" id="pfClose"><svg class="ic"><use href="#i-no"/></svg></button></div>
+    <label class="pf-photo" title="Change photo"><img id="pfImg" alt="Profile photo"><i><svg class="ic"><use href="#i-cam"/></svg></i><input type="file" id="pfFile" accept="image/*" hidden></label>
     <small>As-salamu alaykum</small><h2 id="pfName"></h2>
     <div id="pfHours"></div>
     <div class="pf-date">☪ <span id="pfHijri"></span></div>
-    <label>📍 <input id="pfLoc" class="input" placeholder="Type your location"></label>
+    <label><svg class="ic"><use href="#i-pin"/></svg> <input id="pfLoc" class="input" placeholder="Type your location"></label>
     <button type="button" class="btn btn-primary" id="pfGps">Use my location</button>
     
   </div></div>
 
   <!-- Bottom Navigation -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-view="home"><span class="ic">🏠</span><span>Home</span></button>
-    <button type="button" class="nav-btn" data-view="days"><span class="ic">🔥</span><span>Days</span></button>
-    <button type="button" class="nav-btn" data-view="sleep"><span class="ic">🌙</span><span>Sleep</span></button>
-    <button type="button" class="nav-btn" data-view="classes"><span class="ic">📚</span><span>Classes</span></button>
-    <button type="button" class="nav-btn" data-view="food"><span class="ic">🍽️</span><span>Food</span></button>
+    <button type="button" class="nav-btn active" data-view="home"><span class="ni"><svg class="ic"><use href="#i-home"/></svg></span><span>Home</span></button>
+    <button type="button" class="nav-btn" data-view="days"><span class="ni"><svg class="ic"><use href="#i-days"/></svg></span><span>Days</span></button>
+    <button type="button" class="nav-btn" data-view="sleep"><span class="ni"><svg class="ic"><use href="#i-sleep"/></svg></span><span>Sleep</span></button>
+    <button type="button" class="nav-btn" data-view="classes"><span class="ni"><svg class="ic"><use href="#i-classes"/></svg></span><span>Classes</span></button>
+    <button type="button" class="nav-btn" data-view="food"><span class="ni"><svg class="ic"><use href="#i-food"/></svg></span><span>Food</span></button>
   </nav>
 
   <!-- Quote Modal -->
