@@ -780,6 +780,53 @@
     .bottom-nav{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:8px;padding-left:4px;padding-right:4px}
     .bottom-nav .nav-btn{background:rgba(255,255,255,.94);border-radius:34%;aspect-ratio:1/1.02;justify-content:center;padding:4px 0;box-shadow:0 6px 18px rgba(30,41,59,.16)}
     .bottom-nav .nav-btn.active{background:#e5e6fd;color:#4338ca}
+
+    .btn-holiday.selected,.k-h,#dayPop .k-h{box-shadow:none!important}
+    .tag{font-style:normal;font-size:10px;margin-left:8px;padding:2px 8px;border-radius:99px;background:#fff;color:#111;vertical-align:middle}
+    #setBtn{margin-left:auto;margin-right:8px}
+    #setBtn,#pfBtn{width:44px;height:44px;flex-shrink:0;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(30,41,59,.12);font-size:17px;line-height:1.1;color:#0f172a}
+    #setBtn small{display:block;font-size:8px;font-weight:700}
+    /* premium calendar */
+    .pc{overflow:hidden;border:1px solid color-mix(in srgb,var(--c) 30%,#fff);box-shadow:0 18px 40px color-mix(in srgb,var(--c) 22%,transparent)}
+    .pc-head{display:flex;justify-content:space-between;align-items:center;margin:-4px -4px 12px;padding:16px;border-radius:22px;color:#fff;background:radial-gradient(circle at 85% -20%,rgba(255,255,255,.45),transparent 55%),linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 45%,#111827))}
+    .pc-head h3{font-size:22px;margin:0;color:#fff}.pc-head span{font-size:12px;opacity:.85}
+    .pc-ring{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.25) 0)}
+    .pc-ring b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:color-mix(in srgb,var(--c) 60%,#111827)}
+    .pc .cal{background:color-mix(in srgb,var(--c) 6%,#fff);border-radius:20px;padding:10px 8px;color:#0f172a;margin-bottom:0}
+    .pc .cal button{border-radius:36%;transition:transform .2s}.pc .cal button:active{transform:scale(.85)}
+    .pc .cal button.k-on{box-shadow:0 3px 10px color-mix(in srgb,var(--c) 22%,transparent);background:#fff radial-gradient(circle at 50% 84%,var(--c) 0 2.5px,transparent 3px)}
+    .pc .cal button.k-a{background:linear-gradient(145deg,#34d399,#15803d)}.pc .cal button.k-m{background:linear-gradient(145deg,#fb7185,#be123c)}
+    /* weather card */
+    .pf-box{position:relative;background:linear-gradient(#2f80ed,#8fd3f4 45%,#fde9b0);transition:transform .55s cubic-bezier(.2,1.35,.4,1),background 1s}
+    .pf-box>*:not(#pfFx){position:relative;z-index:1}
+    .pf-box[data-wx=cloudy]{background:linear-gradient(#64748b,#b6c3d1 50%,#e2e8f0)}
+    .pf-box[data-wx=fog]{background:linear-gradient(#8e9aa6,#d5dbe0)}
+    .pf-box[data-wx=rain]{background:linear-gradient(#1e3a5f,#4b6a8f 55%,#9fb3c8)}
+    .pf-box[data-wx=storm]{background:linear-gradient(#111827,#374151 55%,#6b7280);animation:flash 5s infinite}
+    .pf-box[data-wx=freeze]{background:linear-gradient(#5b86b5,#b9e2f5 50%,#f4fbff)}
+    .pf-box.night{background:linear-gradient(#050a24,#1e2a6b 50%,#4c3a8c)}
+    @keyframes flash{0%,91%,95%,100%{filter:none}93%,97%{filter:brightness(1.8)}}
+    #pfFx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+    .orb{position:absolute;top:20px;left:28px;width:46px;height:46px;border-radius:50%;background:#fff3a8;animation:pfGlow 3s ease-in-out infinite}
+    .night .orb{background:#eef2ff;box-shadow:0 0 30px 8px rgba(199,210,254,.55);animation:none}
+    .pf-box:is([data-wx=rain],[data-wx=storm],[data-wx=fog]) .orb{display:none}
+    .stars{display:none;position:absolute;width:2px;height:2px;left:12%;top:20px;border-radius:50%;color:#fff;box-shadow:60px 40px,130px 8px,190px 55px,250px 20px,290px 80px,30px 95px,160px 100px,220px 130px;animation:twinkle 2s ease-in-out infinite}
+    .night .stars{display:block}@keyframes twinkle{50%{opacity:.25}}
+    .cloud{position:absolute;width:110px;height:32px;border-radius:99px;background:rgba(255,255,255,.75);filter:blur(3px);animation:drift 26s linear infinite}
+    .night .cloud{background:rgba(148,163,184,.4)}
+    .cloud::after{content:"";position:absolute;width:55px;height:55px;left:25px;top:-24px;border-radius:50%;background:inherit}
+    .c1{top:45px}.c2{top:100px;animation-duration:38s;animation-delay:-14s}.c3{top:18px;animation-duration:32s;animation-delay:-24s}
+    [data-wx=clear] .c2,[data-wx=clear] .c3{display:none}
+    @keyframes drift{from{left:-130px}to{left:110%}}
+    #pfFx i{position:absolute;top:-20px;width:2px;height:16px;border-radius:2px;background:rgba(220,240,255,.75);animation:fall linear infinite}
+    [data-wx=freeze] #pfFx i{width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 6px #bfe3ff}
+    @keyframes fall{to{transform:translate(-30px,620px)}}
+    .pf-sky{background:none}
+    .pf-temp{position:absolute;left:0;right:0;top:68px;z-index:2;color:#fff;font-size:17px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.45);padding:0 12px}
+    #pfHours{display:flex;justify-content:space-around;margin:4px 12px 6px;padding:8px 4px;border-radius:18px;background:rgba(255,255,255,.55);font-size:11px;font-weight:700}
+    #pfHours:empty{display:none}#pfHours b{display:block;font-size:17px}
+    .pf-box>small,.pf-box>h2{display:block;margin-left:24px;margin-right:24px;background:rgba(255,255,255,.6)}
+    .pf-box>small{border-radius:16px 16px 0 0;padding-top:6px}.pf-box>h2{margin-top:0;margin-bottom:6px;border-radius:0 0 16px 16px;padding-bottom:6px}
   </style>
 </head>
 <body>
@@ -800,7 +847,7 @@
           </div>
         </div>
       </div>
-      <button type="button" id="pfBtn" aria-label="Profile">👤</button>
+      <button type="button" id="setBtn">⚙️<small>Settings</small></button><button type="button" id="pfBtn" aria-label="Profile">👤</button>
     </header>
 
     <!-- HOME VIEW -->
@@ -1174,16 +1221,17 @@
     <div style="display:flex;gap:8px"><button type="button" class="btn" id="clCancel" style="flex:1">Cancel</button><button type="button" class="btn" id="clDel">Delete</button><button type="button" class="btn btn-primary" id="clSave" style="flex:1">Save</button></div>
   </div></div>
 
-  <div id="pfCard"><div class="pf-box">
-    <div class="pf-sky"><div class="pf-sun"></div>
+  <div id="pfCard"><div class="pf-box"><div id="pfFx"></div>
+    <div class="pf-sky"><div class="pf-temp" id="pfTemp"></div>
       <svg viewBox="0 0 300 70" preserveAspectRatio="none"><path fill="#1f5f73" d="M0 70V50h20V20l5-10 5 10v30h30q0-22 30-28V14h2v8q30 6 30 28h40V30l5-10 5 10v20h20q0-18 22-23v-7h2v7q22 5 22 23h30V16l5-10 5 10v34h22v20z"/></svg>
       <button type="button" id="pfClose">✕</button></div>
     <label class="pf-photo" title="Change photo"><img id="pfImg" alt="Profile photo"><i>📷</i><input type="file" id="pfFile" accept="image/*" hidden></label>
     <small>As-salamu alaykum</small><h2 id="pfName"></h2>
+    <div id="pfHours"></div>
     <div class="pf-date">☪ <span id="pfHijri"></span></div>
     <label>📍 <input id="pfLoc" class="input" placeholder="Type your location"></label>
     <button type="button" class="btn btn-primary" id="pfGps">Use my location</button>
-    <button type="button" class="btn" id="pfSettings">Profile settings</button>
+    
   </div></div>
 
   <!-- Bottom Navigation -->

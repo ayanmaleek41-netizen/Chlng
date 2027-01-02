@@ -338,7 +338,7 @@
   function switchView(view) {
     currentView = view;
     renderHealth();
-    if (view === "sleep") updateSleepPreview();
+    if (view === "sleep") loadSleep();
     renderClasses();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
     document.getElementById(`view-${view}`)?.classList.add("active");
@@ -782,7 +782,8 @@
         const k = ["m", "a", "h"].find((x) => marks.includes(x));
         cells += `<button type="button" data-cal="${clKey(d)}" data-name="${clEsc(name)}" class="${k ? `k-${k}` : on.length ? "k-on" : ""} ${clKey(d) === clKey(now) ? "k-today" : ""}" style="--c:${color}">${d.getDate()}</button>`;
       }
-      return `<section class="card"><div class="card-header"><h3 class="card-title" style="color:${color}">${clEsc(name)}</h3><span class="card-sub">${title}</span></div>
+      const rate = month.a + month.m ? Math.round((month.a * 100) / (month.a + month.m)) : 0;
+      return `<section class="card pc" style="--c:${color}"><div class="pc-head"><div><h3>${clEsc(name)}</h3><span>${title}</span></div><div class="pc-ring" style="--p:${rate}"><b>${month.a + month.m ? rate + "%" : "–"}</b></div></div>
         <div class="cal-count"><span class="k-a"><b>${month.a}</b>Attended</span><span class="k-m"><b>${month.m}</b>Missed</span><span class="k-h"><b>${month.h}</b>Holiday</span></div>
         <div class="cal">${CL_DAYS.map((x) => `<i>${x[0]}</i>`).join("")}${cells}</div></section>`;
     }).join("");
@@ -795,12 +796,13 @@
     const now = new Date(), sel = clSel || now, mins = now.getHours() * 60 + now.getMinutes();
     let day = null;
     for (let i = 0; i < 8 && !day; i++) {
-      const d = clPlus(now, i), items = clOn(d).filter((c) => (state.classLog || {})[`${clKey(d)}|${c.id}`] !== "h");
+      const d = clPlus(now, i), items = clOn(d);
       if (items.length && (i > 0 || items.some((c) => clMin(c.end) > mins))) day = { i, d, items };
     }
     const list = clOn(sel);
     body.innerHTML = `<div class="card-header"><div><h3 class="card-title">Classes</h3><span class="card-sub">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span></div><button type="button" class="btn btn-primary" data-add>+ Add</button></div>
-      <div class="cl-next"><small>${!day || day.i === 0 ? "TODAY'S CLASSES" : day.i === 1 ? "TOMORROW'S CLASSES" : day.d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + "'S CLASSES"}</small>${day ? day.items.map((c) => `<div class="cl-item ${day.i === 0 && clMin(c.end) <= mins ? "done" : ""}" style="border-color:${c.color}"><b>${clEsc(c.name)}</b><span>${clTime(c.start)} – ${clTime(c.end)}</span></div>`).join("") : `<div style="font-size:20px;font-weight:700">No classes added yet</div>`}</div>
+      <div class="cl-next"><small>🔔 ${!day || day.i === 0 ? "TODAY'S REMINDER" : day.i === 1 ? "TOMORROW'S REMINDER" : day.d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + "'S REMINDER"}</small>${day ? day.items.map((c) => { const off = (state.classLog || {})[`${clKey(day.d)}|${c.id}`] === "h", over = day.i === 0 && clMin(c.end) <= mins, live = day.i === 0 && !off && !over && clMin(c.start) <= mins;
+        return `<div class="cl-item ${over ? "done" : ""}" style="border-color:${c.color}"><b>${clEsc(c.name)}${off ? '<em class="tag">Holiday</em>' : live ? '<em class="tag">Now</em>' : ""}</b><span>${clTime(c.start)} – ${clTime(c.end)}</span></div>`; }).join("") : `<div style="font-size:20px;font-weight:700">No classes added yet</div>`}</div>
       <div style="display:flex;justify-content:space-between"><button type="button" class="btn btn-sm" data-move="-7">‹</button><button type="button" class="btn btn-sm" data-move="0">Today</button><button type="button" class="btn btn-sm" data-move="7">›</button></div>
       <div class="cl-week">${clWeek(sel).map((d, i) => `<button type="button" data-day="${clKey(d)}" class="${clKey(d) === clKey(sel) ? "on" : ""}">${CL_DAYS[i][0]}<b>${d.getDate()}</b><i>${clOn(d).length ? "•" : ""}</i></button>`).join("")}</div>
       ${list.length ? list.map((c) => { const mark = (state.classLog || {})[`${clKey(sel)}|${c.id}`];
@@ -913,18 +915,76 @@
     });
   }
 
+  function loadSleep() {
+    const s = state.sleep[document.getElementById("sleepDateInput").value];
+    if (s) {
+      document.getElementById("sleepBedInput").value = s.bed;
+      document.getElementById("sleepWakeInput").value = s.wake;
+      document.getElementById("sleepQualityInput").value = s.quality;
+    }
+    updateSleepPreview();
+  }
+
+  // Weather (hourly, Celsius) and Islamic date that turns at sunset
+  let wxBusy = false;
+  function wxPaint() {
+    const now = new Date(), w = state.weather, hour = `${clKey(now)}T${String(now.getHours()).padStart(2, "0")}:00`;
+    const i = w ? w.hourly.time.indexOf(hour) : -1;
+    const sunT = (list) => w?.daily[list][w.daily.time.indexOf(clKey(now))];
+    const rise = sunT("sunrise") ? new Date(sunT("sunrise")) : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 6);
+    const set = sunT("sunset") ? new Date(sunT("sunset")) : new Date(now.getFullYear(), now.getMonth(), now.getDate(), 18);
+    const night = now < rise || now >= set;
+    const kind = (code, t) => code >= 95 ? "storm" : (code >= 71 && code <= 77) || code === 85 || code === 86 ? "freeze" : code >= 51 ? "rain" : t < 20 ? "freeze" : code >= 45 ? "fog" : code >= 2 ? "cloudy" : "clear";
+    const names = { clear: night ? "Clear night" : "Sunny", cloudy: "Cloudy", fog: "Foggy", rain: "Rain", storm: "Thunderstorm", freeze: "Freezing" };
+    const icons = { clear: night ? "🌙" : "☀️", cloudy: "☁️", fog: "🌫️", rain: "🌧️", storm: "⛈️", freeze: "❄️" };
+    const k = i >= 0 ? kind(w.hourly.weather_code[i], w.hourly.temperature_2m[i]) : "clear";
+    const box = document.querySelector(".pf-box");
+    box.classList.toggle("night", night);
+    if (box.dataset.wx !== k) {
+      box.dataset.wx = k;
+      const count = { rain: 60, storm: 80, freeze: 40 }[k] || 0;
+      document.getElementById("pfFx").innerHTML = `<div class="orb"></div><div class="stars"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>` +
+        Array.from({ length: count }, (_, n) => `<i style="left:${(n * 37) % 100}%;animation-delay:-${(n * 0.29) % 5}s;animation-duration:${k === "freeze" ? 5 + (n % 4) : 0.7 + (n % 5) / 10}s"></i>`).join("");
+    }
+    document.getElementById("pfTemp").textContent = i >= 0 ? `${Math.round(w.hourly.temperature_2m[i])}°C · ${names[k]}` : "Tap “Use my location” for weather";
+    document.getElementById("pfHours").innerHTML = i < 0 ? "" : w.hourly.time.slice(i + 1, i + 7).map((t, n) => {
+      const at = new Date(t), c = kind(w.hourly.weather_code[i + 1 + n], w.hourly.temperature_2m[i + 1 + n]);
+      const dark = at.getHours() >= set.getHours() + 1 || at.getHours() < rise.getHours();
+      return `<span>${at.getHours() % 12 || 12}${at.getHours() < 12 ? "am" : "pm"}<b>${c === "clear" && dark ? "🌙" : c === "clear" ? "☀️" : icons[c]}</b>${Math.round(w.hourly.temperature_2m[i + 1 + n])}°</span>`;
+    }).join("");
+    const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(now >= set ? clPlus(now, 1) : now);
+    const part = (t) => parseInt(parts.find((x) => x.type === t || (t === "year" && x.type === "relatedYear")).value, 10);
+    const months = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"];
+    document.getElementById("pfHijri").textContent = `${part("day")} ${months[part("month") - 1]}, ${part("year")} AH`;
+  }
+
+  async function wxRefresh() {
+    wxPaint();
+    const c = state.coords;
+    if (!c || wxBusy || (state.weather && Date.now() - state.weather.at < 1800000)) return;
+    wxBusy = true;
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&hourly=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=3&temperature_unit=celsius`);
+      if (r.ok) {
+        const data = await r.json();
+        state.weather = { at: Date.now(), hourly: data.hourly, daily: data.daily };
+        saveState();
+        wxPaint();
+      }
+    } catch {}
+    wxBusy = false;
+  }
+
   function bindProfileCard() {
     const card = document.getElementById("pfCard"), loc = document.getElementById("pfLoc");
     document.getElementById("pfBtn").addEventListener("click", () => {
       const p = state.userProfile || {};
       document.getElementById("pfName").textContent = p.name || "Eirene User";
       document.getElementById("pfImg").src = p.avatar || PF_BLANK;
-      const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date());
-      const part = (t) => parseInt(parts.find((x) => x.type === t || (t === "year" && x.type === "relatedYear")).value, 10);
-      const months = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"];
-      document.getElementById("pfHijri").textContent = `${part("day")} ${months[part("month") - 1]}, ${part("year")} AH`;
       loc.value = state.location || "";
       card.classList.add("open");
+      wxRefresh();
+      if (!state.coords && navigator.geolocation) document.getElementById("pfGps").click();
     });
     document.getElementById("pfFile").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
@@ -946,6 +1006,10 @@
       if (!navigator.geolocation) return showToast("Location is not available here");
       showToast("Finding your location…");
       navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+        state.coords = { lat: coords.latitude, lon: coords.longitude };
+        state.weather = null;
+        saveState();
+        wxRefresh();
         try {
           const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.latitude}&longitude=${coords.longitude}&localityLanguage=en`);
           if (!r.ok) throw 0;
@@ -959,7 +1023,8 @@
     });
     loc.addEventListener("input", () => { state.location = loc.value; saveState(); });
     card.addEventListener("click", (e) => { if (e.target === card || e.target.id === "pfClose") card.classList.remove("open"); });
-    document.getElementById("pfSettings").addEventListener("click", () => { card.classList.remove("open"); switchView("profile"); });
+    document.getElementById("setBtn").addEventListener("click", () => switchView("profile"));
+    setInterval(() => { if (card.classList.contains("open")) wxRefresh(); }, 60000);
   }
 
   async function init() {
@@ -975,22 +1040,14 @@
     bindClasses();
     bindProfileCard();
     bindHealth();
-    document.getElementById("sleepDateInput").addEventListener("change", (e) => {
-      const s = state.sleep[e.target.value];
-      if (s) {
-        document.getElementById("sleepBedInput").value = s.bed;
-        document.getElementById("sleepWakeInput").value = s.wake;
-        document.getElementById("sleepQualityInput").value = s.quality;
-      }
-      updateSleepPreview();
-    });
+    document.getElementById("sleepDateInput").addEventListener("change", loadSleep);
     document.getElementById("saveSleepBtn")?.addEventListener("click", () => setTimeout(updateSleepPreview));
     updateSleepPreview();
     startQuoteRotation();
     renderAll();
     renderClasses();
     renderHealth();
-    updateSleepPreview();
+    loadSleep();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
