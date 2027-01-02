@@ -190,7 +190,14 @@
   function updateSleepPreview() {
     const bed = document.getElementById("sleepBedInput").value;
     const wake = document.getElementById("sleepWakeInput").value;
-    const hrs = calcSleepHoursFromTimes(bed, wake);
+    const saved = state.sleep[document.getElementById("sleepDateInput").value];
+    const hrs = saved && saved.bed === bed && saved.wake === wake ? Number(saved.hours) : calcSleepHoursFromTimes(bed, wake);
+    const target = Number(state.profile.sleepTarget) || 8;
+    document.getElementById("sleepAdvice").textContent = !saved ? "No sleep saved for this date yet."
+      : hrs > 9.5 ? "A long sleep. Try waking at a steady time."
+      : hrs >= target - 0.25 ? "Cool! You hit your sleep goal. Keep it up."
+      : hrs >= target - 1.5 ? "Almost there. Go to bed 30–60 minutes earlier tonight."
+      : "Too little sleep. Put the phone away early and rest well tonight.";
     const wholeH = Math.floor(hrs);
     const mins = Math.round((hrs - wholeH) * 60);
     document.getElementById("sleepCalcDisplay").textContent = `${wholeH}h ${mins}m`;
@@ -330,6 +337,7 @@
 
   function switchView(view) {
     currentView = view;
+    renderHealth();
     if (view === "sleep") updateSleepPreview();
     renderClasses();
     document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
@@ -768,16 +776,15 @@
       let cells = "<span></span>".repeat((new Date(2027, m, 1).getDay() + 1) % 7);
       for (let d = new Date(2027, 0, 1); d.getFullYear() === 2027; d = clPlus(d, 1)) {
         const on = mine.filter((c) => c.days.includes(d.getDay()));
-        const marks = on.map((c) => log[`${clKey(d)}|${c.id}`]).filter(Boolean);
+        const marks = [...on.map((c) => log[`${clKey(d)}|${c.id}`]), log[`${clKey(d)}|n:${name}`]].filter(Boolean);
         marks.forEach((k) => { year[k]++; if (d.getMonth() === m) month[k]++; });
         if (d.getMonth() !== m) continue;
         const k = ["m", "a", "h"].find((x) => marks.includes(x));
-        cells += `<span class="${k ? `k-${k}` : on.length ? "k-on" : ""} ${clKey(d) === clKey(now) ? "k-today" : ""}" style="--c:${color}">${d.getDate()}</span>`;
+        cells += `<button type="button" data-cal="${clKey(d)}" data-name="${clEsc(name)}" class="${k ? `k-${k}` : on.length ? "k-on" : ""} ${clKey(d) === clKey(now) ? "k-today" : ""}" style="--c:${color}">${d.getDate()}</button>`;
       }
       return `<section class="card"><div class="card-header"><h3 class="card-title" style="color:${color}">${clEsc(name)}</h3><span class="card-sub">${title}</span></div>
         <div class="cal-count"><span class="k-a"><b>${month.a}</b>Attended</span><span class="k-m"><b>${month.m}</b>Missed</span><span class="k-h"><b>${month.h}</b>Holiday</span></div>
-        <div class="cal">${CL_DAYS.map((x) => `<i>${x[0]}</i>`).join("")}${cells}</div>
-        <div class="card-sub">2027 total: ${year.a} attended · ${year.m} missed · ${year.h} holiday</div></section>`;
+        <div class="cal">${CL_DAYS.map((x) => `<i>${x[0]}</i>`).join("")}${cells}</div></section>`;
     }).join("");
   }
 
@@ -786,18 +793,36 @@
     if (!chart || !body) return;
     chart.innerHTML = clChart();
     const now = new Date(), sel = clSel || now, mins = now.getHours() * 60 + now.getMinutes();
-    let next = null;
-    for (let i = 0; i < 8 && !next; i++) {
-      const c = clOn(clPlus(now, i)).find((x) => (i > 0 || clMin(x.end) > mins) && (state.classLog || {})[`${clKey(clPlus(now, i))}|${x.id}`] !== "h");
-      if (c) next = [c, i === 0 ? "Today" : i === 1 ? "Tomorrow" : clPlus(now, i).toLocaleDateString("en-GB", { weekday: "long" })];
+    let day = null;
+    for (let i = 0; i < 8 && !day; i++) {
+      const d = clPlus(now, i), items = clOn(d).filter((c) => (state.classLog || {})[`${clKey(d)}|${c.id}`] !== "h");
+      if (items.length && (i > 0 || items.some((c) => clMin(c.end) > mins))) day = { i, d, items };
     }
     const list = clOn(sel);
     body.innerHTML = `<div class="card-header"><div><h3 class="card-title">Classes</h3><span class="card-sub">${now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</span></div><button type="button" class="btn btn-primary" data-add>+ Add</button></div>
-      <div class="cl-next"><small>NEXT CLASS</small>${next ? `<div style="font-size:30px;font-weight:800">${clEsc(next[0].name)}</div><div>${next[1]}, ${clTime(next[0].start)} – ${clTime(next[0].end)}</div>` : `<div style="font-size:20px;font-weight:700">No classes added yet</div>`}</div>
+      <div class="cl-next"><small>${!day || day.i === 0 ? "TODAY'S CLASSES" : day.i === 1 ? "TOMORROW'S CLASSES" : day.d.toLocaleDateString("en-GB", { weekday: "long" }).toUpperCase() + "'S CLASSES"}</small>${day ? day.items.map((c) => `<div class="cl-item ${day.i === 0 && clMin(c.end) <= mins ? "done" : ""}" style="border-color:${c.color}"><b>${clEsc(c.name)}</b><span>${clTime(c.start)} – ${clTime(c.end)}</span></div>`).join("") : `<div style="font-size:20px;font-weight:700">No classes added yet</div>`}</div>
       <div style="display:flex;justify-content:space-between"><button type="button" class="btn btn-sm" data-move="-7">‹</button><button type="button" class="btn btn-sm" data-move="0">Today</button><button type="button" class="btn btn-sm" data-move="7">›</button></div>
       <div class="cl-week">${clWeek(sel).map((d, i) => `<button type="button" data-day="${clKey(d)}" class="${clKey(d) === clKey(sel) ? "on" : ""}">${CL_DAYS[i][0]}<b>${d.getDate()}</b><i>${clOn(d).length ? "•" : ""}</i></button>`).join("")}</div>
       ${list.length ? list.map((c) => { const mark = (state.classLog || {})[`${clKey(sel)}|${c.id}`];
         return `<div class="cl-card" style="border-color:${c.color};background:${c.color}1f"><div style="display:flex;justify-content:space-between"><b>${clEsc(c.name)}</b><button type="button" class="btn btn-sm" data-edit="${c.id}">Edit</button></div><div class="card-sub">${clEsc(c.sub)}</div><div style="margin:6px 0">${clTime(c.start)} – ${clTime(c.end)} · ${clMin(c.end) - clMin(c.start)} min</div><div class="mark-row"><button type="button" class="btn-success-pill ${mark === "a" ? "selected" : ""}" data-mark="a" data-id="${c.id}">✓ Attended</button><button type="button" class="btn-failed-pill ${mark === "m" ? "selected" : ""}" data-mark="m" data-id="${c.id}">✕ Missed</button><button type="button" class="btn-holiday ${mark === "h" ? "selected" : ""}" data-mark="h" data-id="${c.id}">★ Holiday</button></div></div>`; }).join("") : `<p class="card-sub">No classes on this day.</p>`}${clCalendars()}`;
+  }
+
+  function clDayMenu(date, name) {
+    const box = document.getElementById("dayPop");
+    document.getElementById("dayPopTitle").textContent = `${name} · ${new Date(`${date}T00:00`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}`;
+    box.onclick = (e) => {
+      const b = e.target.closest("[data-set]");
+      if (b) {
+        const log = (state.classLog = state.classLog || {}), wd = new Date(`${date}T00:00`).getDay();
+        const ids = state.classes.filter((c) => c.name === name && c.days.includes(wd)).map((c) => c.id);
+        [...ids, `n:${name}`].forEach((id) => delete log[`${date}|${id}`]);
+        if (b.dataset.set) (ids.length ? ids : [`n:${name}`]).forEach((id) => { log[`${date}|${id}`] = b.dataset.set; });
+        saveState();
+        renderClasses();
+      }
+      if (b || e.target === box) box.classList.remove("open");
+    };
+    box.classList.add("open");
   }
 
   function clPickers() {
@@ -821,7 +846,7 @@
     const close = () => document.getElementById("classModal").classList.remove("open");
     const done = () => { saveState(); close(); renderClasses(); };
     document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-add],[data-edit],[data-move],[data-day],[data-mark],[data-wd],[data-color],[data-mon]");
+      const b = e.target.closest("[data-add],[data-edit],[data-move],[data-day],[data-mark],[data-wd],[data-color],[data-mon],[data-cal]");
       if (!b) return;
       const d = b.dataset;
       if ("add" in d) return clOpen();
@@ -829,6 +854,7 @@
       if (d.wd) { const v = Number(d.wd); clPicked = clPicked.includes(v) ? clPicked.filter((x) => x !== v) : [...clPicked, v]; return clPickers(); }
       if (d.color) { clColor = d.color; return clPickers(); }
       if (d.move) clSel = d.move === "0" ? null : clPlus(clSel || new Date(), Number(d.move));
+      if (d.cal) return clDayMenu(d.cal, d.name);
       if (d.mon) clMonth = Number(d.mon);
       if (d.day) clSel = new Date(`${d.day}T00:00`);
       if (d.mark) {
@@ -854,16 +880,82 @@
     });
   }
 
+  const PF_BLANK = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#d5eef1"/><circle cx="50" cy="38" r="18" fill="#1f5f73"/><path d="M16 96c0-46 68-46 68 0z" fill="#1f5f73"/></svg>');
+
+  // Health summary (steps typed by hand, calories worked out from weight)
+  function renderHealth() {
+    const box = document.getElementById("healthBody");
+    if (!box) return;
+    const kg = parseFloat(state.profile.weightKg) || 65;
+    const days = Array.from({ length: 21 }, (_, i) => state.steps?.[clKey(clPlus(new Date(), i - 20))] || 0);
+    const chart = (title, values, color, unit) => {
+      const avg = (a) => { const v = a.filter(Boolean); return v.length ? Math.round(v.reduce((x, y) => x + y, 0) / v.length) : 0; };
+      const old = avg(values.slice(0, 14)), recent = avg(values.slice(14)), max = Math.max(1, ...values);
+      const group = (list, cls, mean) => `<div class="hs-group ${cls}">${list.map((v) => `<i style="height:${Math.max(4, (v / max) * 100)}%"></i>`).join("")}<u style="bottom:${(mean / max) * 100}%"></u></div>`;
+      const note = !recent ? "Add steps to see your trend." : !old ? `This week you average ${recent} ${unit} a day.` : `Your daily average is ${recent >= old ? "up" : "down"} ${Math.abs(recent - old)} ${unit}.`;
+      return `<div class="hs" style="--c:${color}"><b>${title}</b><div class="card-sub">${note}</div><div class="hs-top"><span>${old}</span><span>${recent}</span></div><div class="hs-bars">${group(values.slice(0, 14), "old", old)}${group(values.slice(14), "new", recent)}</div><div class="hs-top card-sub"><span>Previous 14 days</span><span>Last 7 days</span></div></div>`;
+    };
+    const today = days[20];
+    box.innerHTML = `<div class="card-sub">Today: <b>${today}</b> steps · <b>${Math.round(today * kg * 0.00057)}</b> kcal burned</div>${chart("🔥 Daily calorie burn", days.map((s) => Math.round(s * kg * 0.00057)), "#ee6c2f", "kcal")}${chart("👟 Steps", days, "#65b82e", "steps")}`;
+  }
+
+  function bindHealth() {
+    const date = document.getElementById("stepDate"), input = document.getElementById("stepInput");
+    date.value = clKey(new Date());
+    date.addEventListener("change", () => { input.value = state.steps?.[date.value] ?? ""; });
+    document.getElementById("stepSave").addEventListener("click", () => {
+      const n = Math.round(Number(input.value));
+      if (!date.value || input.value === "" || !(n >= 0 && n <= 100000)) return showToast("Enter a step count");
+      state.steps = { ...state.steps, [date.value]: n };
+      saveState();
+      renderHealth();
+      showToast("Steps saved");
+    });
+  }
+
   function bindProfileCard() {
     const card = document.getElementById("pfCard"), loc = document.getElementById("pfLoc");
     document.getElementById("pfBtn").addEventListener("click", () => {
       const p = state.userProfile || {};
       document.getElementById("pfName").textContent = p.name || "Eirene User";
-      const img = document.getElementById("pfImg");
-      img.src = p.avatar || "icon-192.png";
-      document.getElementById("pfHijri").textContent = new Intl.DateTimeFormat("en-GB-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(new Date());
+      document.getElementById("pfImg").src = p.avatar || PF_BLANK;
+      const parts = new Intl.DateTimeFormat("en-US-u-ca-islamic-umalqura", { day: "numeric", month: "numeric", year: "numeric" }).formatToParts(new Date());
+      const part = (t) => parseInt(parts.find((x) => x.type === t || (t === "year" && x.type === "relatedYear")).value, 10);
+      const months = ["Muharram", "Safar", "Rabi al-Awwal", "Rabi al-Thani", "Jumada al-Awwal", "Jumada al-Thani", "Rajab", "Sha'ban", "Ramadan", "Shawwal", "Dhu al-Qadah", "Dhu al-Hijjah"];
+      document.getElementById("pfHijri").textContent = `${part("day")} ${months[part("month") - 1]}, ${part("year")} AH`;
       loc.value = state.location || "";
       card.classList.add("open");
+    });
+    document.getElementById("pfFile").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        const cv = document.createElement("canvas"), side = Math.min(img.width, img.height);
+        cv.width = cv.height = 320;
+        cv.getContext("2d").drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 320, 320);
+        state.userProfile = { ...state.userProfile, avatar: cv.toDataURL("image/jpeg", 0.85) };
+        document.getElementById("pfImg").src = state.userProfile.avatar;
+        URL.revokeObjectURL(img.src);
+        saveState();
+        renderAll();
+      };
+      img.src = URL.createObjectURL(file);
+    });
+    document.getElementById("pfGps").addEventListener("click", () => {
+      if (!navigator.geolocation) return showToast("Location is not available here");
+      showToast("Finding your location…");
+      navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+        try {
+          const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${coords.latitude}&longitude=${coords.longitude}&localityLanguage=en`);
+          if (!r.ok) throw 0;
+          const p = await r.json();
+          const text = [p.locality || p.city, p.countryName].filter(Boolean).join(", ");
+          if (!text) throw 0;
+          state.location = loc.value = text;
+          saveState();
+        } catch { showToast("Could not read the place name. Check your internet."); }
+      }, () => showToast("Allow location permission for this app, then try again"), { enableHighAccuracy: true, timeout: 15000 });
     });
     loc.addEventListener("input", () => { state.location = loc.value; saveState(); });
     card.addEventListener("click", (e) => { if (e.target === card || e.target.id === "pfClose") card.classList.remove("open"); });
@@ -882,10 +974,23 @@
     bindEvents();
     bindClasses();
     bindProfileCard();
+    bindHealth();
+    document.getElementById("sleepDateInput").addEventListener("change", (e) => {
+      const s = state.sleep[e.target.value];
+      if (s) {
+        document.getElementById("sleepBedInput").value = s.bed;
+        document.getElementById("sleepWakeInput").value = s.wake;
+        document.getElementById("sleepQualityInput").value = s.quality;
+      }
+      updateSleepPreview();
+    });
+    document.getElementById("saveSleepBtn")?.addEventListener("click", () => setTimeout(updateSleepPreview));
     updateSleepPreview();
     startQuoteRotation();
     renderAll();
     renderClasses();
+    renderHealth();
+    updateSleepPreview();
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 
